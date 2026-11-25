@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Run an experiment by its README ID.
-#   ./run c1          all splits the experiment uses (0 1 2, or 0 for D1–D4)
-#   ./run c1 0        only split 0
-#   ./run l1          local-only: both clients of every split (two trainings per split)
+# Run an experiment by its ID.
+#   ./run t1a         T1 model A (configs/v2/t1_a.yaml) on splits 0 1 2
+#   ./run t1b 0       T1 model B (configs/v2/t1_b.yaml) on split 0 only
 #   ./run resume runs/<run-dir>    (federated or not, read from the run's config.yaml)
-#   ./run dev m3      dev sweep (configs/dev, split 0, seeds 0 1 2, validation only); finished runs are skipped
+# Legacy V1 targets (b0 u1 u2 c1 c2 d1-d4 f1-f4 l1, dev) still work but ask for confirmation first; their runs
+# are CREMA-D only and do not count (docs/legacy.md). MFFER_LEGACY=1 skips the question.
 # Uses the `mffer` conda environment; no need to activate it. Each run's output is shown and also
 # saved to runs/_logs/<id>-s<split>-<yyyymmdd-hhmm>.log.
 set -euo pipefail
@@ -12,11 +12,19 @@ cd "$(dirname "$0")"
 export TF_CPP_MIN_LOG_LEVEL=1   # hide TensorFlow INFO lines; warnings and errors still show
 
 usage() {
-    echo "usage: ./run <experiment> [split ...]    e.g. ./run c1, ./run c2 0"
+    echo "usage: ./run <experiment> [split ...]    e.g. ./run t1a, ./run t1b 0"
     echo "       ./run resume runs/<run-dir>"
-    echo "       ./run dev u1 | m3 | all | <dev config> [seed ...]    (dev sweep: split 0, val only)"
-    echo "experiments: b0 u1 u2 c1 c2 d1 d2 d3 d4 f1 f2 f3 f4 l1"
+    echo "experiments: t1a t1b"
+    echo "legacy (V1, docs/legacy.md): b0 u1 u2 c1 c2 d1 d2 d3 d4 f1 f2 f3 f4 l1, dev u1|m3|all"
     exit 2
+}
+
+confirm_legacy() {
+    echo "'$1' is a LEGACY V1 experiment (CREMA-D only, old protocol): its runs do not count for the paper."
+    echo "Current experiments: ./run t1a | t1b. See docs/legacy.md."
+    [[ "${MFFER_LEGACY:-}" == 1 ]] && return
+    read -r -p "Run the legacy experiment anyway? [y/N] " answer || answer=""
+    [[ "$answer" == [yY]* ]] || { echo "not started"; exit 1; }
 }
 
 if [[ "${CONDA_DEFAULT_ENV:-}" == mffer ]]; then
@@ -38,6 +46,7 @@ if [[ "$id" == resume ]]; then
 fi
 
 if [[ "$id" == dev ]]; then
+    confirm_legacy dev
     # Dev sweep (ADR 0017): split 0, validation only. ./run dev u1 | m3 | all | <config name>  [seeds, default 0 1 2]
     [[ $# -ge 1 ]] || usage
     which="$1"; shift
@@ -62,8 +71,10 @@ if [[ "$id" == dev ]]; then
     exit
 fi
 
-module=mffer.train; clients=""
+module=mffer.train; clients=""; folder=configs/runs
 case "$id" in
+    t1a) config=t1_a; folder=configs/v2; splits="0 1 2" ;;
+    t1b) config=t1_b; folder=configs/v2; splits="0 1 2" ;;
     u1) config=u1_audio; splits="0 1 2" ;;
     u2) config=u2_video; splits="0 1 2" ;;
     c1) config=c1_m1;    splits="0 1 2" ;;
@@ -74,10 +85,11 @@ case "$id" in
     f3) config=f3_actor4; splits="0"; module=mffer.federated ;;
     f4) config=f4_fedprox; splits="0"; module=mffer.federated ;;
     l1) config=l1_local; splits="0 1 2"; clients="0 1" ;;
-    b0) "$PY" -m mffer.baselines && "$PY" scripts/render_results.py; exit ;;
+    b0) confirm_legacy b0; "$PY" -m mffer.baselines && "$PY" scripts/render_results.py; exit ;;
     s1) echo "$id is not implemented yet (see README: How to run)"; exit 1 ;;
     *) echo "unknown experiment: $id"; usage ;;
 esac
+[[ "$folder" == configs/runs ]] && confirm_legacy "$id"
 [[ $# -gt 0 ]] && splits="$*"
 
 for s in $splits; do
@@ -89,7 +101,7 @@ for s in $splits; do
     log="runs/_logs/$tag-$(date +%Y%m%d-%H%M).log"
     echo "== $tag  (log: $log)"
     # The log keeps everything; the terminal drops TensorFlow's fixed startup INFO lines.
-    "$PY" -u -m "$module" "configs/runs/$config.yaml" --split "$s" ${extra[@]+"${extra[@]}"} 2>&1 | tee "$log" |
+    "$PY" -u -m "$module" "$folder/$config.yaml" --split "$s" ${extra[@]+"${extra[@]}"} 2>&1 | tee "$log" |
         grep --line-buffered -v -e '^I0000 ' -e 'absl::InitializeLog'
     "$PY" scripts/render_results.py   # refresh results.html
   done
