@@ -2,7 +2,9 @@
 Runs in the separate PyTorch env (`mffer-torch`): the published weights are PyTorch-only. Writes
 `<processed>/v2/mocanu.h5`, row order = `<processed>/v2/clips.csv`.
 
-    PYTHONPATH=. /root/miniforge3/envs/mffer-torch/bin/python scripts/extract_mocanu.py [--limit 50]
+    conda env create -f environment-torch.yml                 # once: the pinned PyTorch env
+    python scripts/fetch_data.py                              # once: RAVDESS and the pretrained weights, verified
+    conda run -n mffer-torch python scripts/extract_mocanu.py [--limit 50]
 
 Per clip, on the T0 media (mffer.data.media: speech interval, aligned faces, CLAHE), as in the paper §4.2:
 - video: 96 aligned 224 x 224 faces spread over the speech interval = N 6 snippets x 16 frames, Kinetics
@@ -32,9 +34,10 @@ import torchvision
 from torch import nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mffer.config import load_paths  # noqa: E402  (pyyaml only)
 from mffer.data import media  # noqa: E402  (no TensorFlow: only cv2, numpy, librosa)
 
-DATA = Path(__file__).resolve().parents[2] / "data"
+DATA = load_paths().raw.parent   # the data directory of configs/paths.yaml (normally ../data)
 OUT = DATA / "processed" / "v2"
 WEIGHTS = DATA / "models" / "r3d101_K_200ep.pth"
 YUNET = DATA / "models" / "face_detection_yunet_2023mar.onnx"

@@ -1,9 +1,9 @@
 # Setup: a new machine, from nothing to a T1 run
 
-> Last verified against the code: `9c193aa`, 25 Nov 2026.
+> Last verified against the code: `e33d870` + fetch_data.py, environment-torch.yml, 25 Nov 2026.
 
 Needs conda, git, git-lfs and ffmpeg, an NVIDIA GPU for reasonable T1 times (CPU works), and about 60 GB of
-disk (CREMA-D ~20 GB with features, RAVDESS speech zips ~25 GB, V2 features and `mocanu.h5`).
+disk (CREMA-D ~20 GB with features, RAVDESS speech zips 13.6 GB plus ~7 GB unpacked, V2 features and `mocanu.h5`).
 
 ## 1. Layout on disk
 
@@ -15,10 +15,10 @@ mffer/                       (any parent folder)
 ├── mffer-worldcist27/       the paper (mffer.report writes into it)
 └── data/
     ├── CREMA-D/             git clone (raw)
-    ├── RAVDESS/
+    ├── RAVDESS/             raw/ (25 zips) + unpacked:
     │   ├── video_speech/    Actor_XX/01-01-*.mp4   (audio-visual speech)
     │   └── audio_speech/    Actor_XX/03-01-*.wav
-    ├── models/face_detection_yunet_2023mar.onnx
+    ├── models/              face_detection_yunet_2023mar.onnx, r3d101_K_200ep.pth
     └── processed/           clips.csv, cremad.h5 (V1) and v2/ (clips.csv, features.h5, media.csv, mocanu.h5)
 ```
 
@@ -31,10 +31,15 @@ conda env create -f environment.yml      # env "mffer": Python 3.12, TF 2.19 (CU
 python scripts/smoke_test.py             # prints the training device; trains M1/M3 a few steps; 2 Flower rounds
 ```
 
-Model B's feature extraction needs a second, PyTorch environment, **`mffer-torch`** (the pretrained encoders
-are PyTorch-only). *Not recorded in the repository:* there is no environment file for it. It needs PyTorch,
-torchvision, opencv, librosa, h5py, pandas, numpy and tqdm (the imports of `scripts/extract_mocanu.py` and
-`mffer/data/media.py`).
+Model B's feature extraction needs a second, PyTorch environment, **`mffer-torch`**, because the pretrained
+encoders are PyTorch-only:
+
+```bash
+conda env create -f environment-torch.yml   # env "mffer-torch": Python 3.11, torch 2.15.0, torchvision 0.29.2, ...
+```
+
+Its versions are pinned to the env that produced `mocanu.h5`; another torch/torchvision can change the frozen
+features slightly, and with them model B's results.
 
 ### Linux or Windows (WSL2) with an NVIDIA GPU
 
@@ -74,13 +79,25 @@ python -m mffer.data.cremad --summary    # checks the commit, writes ../data/pro
 `processed/clips.csv` (CREMA-D) is required: `mffer.data.v2 index` starts from it. The V1 feature file
 `cremad.h5` (`python -m mffer.data.features`) is **not** needed for V2 runs.
 
-### RAVDESS and the face detector
+### RAVDESS and the pretrained models
 
-*Not recorded in the repository as commands:* RAVDESS comes from its Zenodo release (one zip per actor for the
-audio-visual speech videos, one zip for audio-only speech; ~25.6 GB for all zips, see
-`notebooks/eda_ravdess.ipynb` §1). Unpack into `../data/RAVDESS/video_speech/Actor_XX/` and
-`../data/RAVDESS/audio_speech/Actor_XX/`. The YuNet face detector `face_detection_yunet_2023mar.onnx`
-(OpenCV Zoo; sha256 starts `8f2383e4`) goes in `../data/models/`.
+```bash
+python scripts/fetch_data.py           # downloads what is missing, verifies every hash, unpacks RAVDESS
+python scripts/fetch_data.py --check   # verify only, no network (~20 s)
+```
+
+Every file is pinned by the hash recorded when V2 was set up, so a changed or wrong file fails instead of
+silently changing results:
+
+| Input | Source | Pinned by |
+|---|---|---|
+| RAVDESS: the 25 speech zips V2 uses (24 audio-video actors + audio speech, 13.6 GB) → `RAVDESS/raw/` | Zenodo record 1188976 (Livingstone & Russo 2018), **CC BY-NC-SA 4.0, non-commercial** | Zenodo's MD5 per zip |
+| Unpacked `RAVDESS/video_speech/Actor_XX/01-01-*.mp4` (audio-video only; the zips' video-only copies are skipped) and `audio_speech/Actor_XX/03-01-*.wav` | the zips above | 24 actors × 60 files each, checked |
+| `models/face_detection_yunet_2023mar.onnx` (face detector, `mffer.data.media`) | OpenCV Zoo, downloaded by the script | sha256 `8f2383e4…`, 232,589 bytes |
+| `models/r3d101_K_200ep.pth` (model B's video encoder) | **manual**: the "Pre-trained models" Google Drive folder in the README of [3D-ResNets-PyTorch](https://github.com/kenshohara/3D-ResNets-PyTorch) (Drive has no stable direct link; the script prints it) | sha256 `328230bb…`, 694,002,287 bytes |
+
+ResNet-18 (model B's audio encoder) is torchvision's `IMAGENET1K_V1`, downloaded and hash-checked by
+torchvision on first use.
 
 ### V2 index, splits and model A's features
 
@@ -94,12 +111,12 @@ python -m mffer.data.v2 features --limit 50     # optional check file features-5
 ### Model B's features
 
 ```bash
-PYTHONPATH=. <path-to-envs>/mffer-torch/bin/python scripts/extract_mocanu.py [--limit 50]
+conda run -n mffer-torch python scripts/extract_mocanu.py [--limit 50]
 ```
 
-Writes `processed/v2/mocanu.h5` (row order = `v2/clips.csv`). Downloads the encoders on first use:
-3D ResNet-101 `r3d101_K_200ep.pth` (Kinetics-700, from github.com/kenshohara/3D-ResNets-PyTorch) and
-torchvision's ResNet-18 (ImageNet). See [models.md § model B](models.md#model-b-mocanu-et-al-2023-on-frozen-encoders).
+Writes `processed/v2/mocanu.h5` (row order = `v2/clips.csv`). Needs `models/r3d101_K_200ep.pth` from
+`fetch_data.py`'s step above; ResNet-18 is fetched by torchvision. See
+[models.md § model B](models.md#model-b-mocanu-et-al-2023-on-frozen-encoders).
 
 ## 4. Check
 

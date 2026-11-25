@@ -88,6 +88,8 @@ Comparing A and B: open `results.html`, or read `val_score` at the best epoch in
 | `splits/v2/` | **Current** frozen V2 splits (CREMA-D actors of `splits/split_*.json` + RAVDESS) |
 | `splits/split_*.json` | V1 CREMA-D splits; still read, because V2 split *i* extends V1 split *i* |
 | `scripts/extract_mocanu.py` | Model B's frozen features → `mocanu.h5` (PyTorch env `mffer-torch`) |
+| `scripts/fetch_data.py` | Downloads and hash-checks RAVDESS (Zenodo) and the pretrained models; `--check` verifies only |
+| `environment.yml`, `environment-torch.yml` | Conda envs: `mffer` (TensorFlow, training) and `mffer-torch` (pinned PyTorch, model B features) |
 | `scripts/render_results.py` | `results.html`: scores per run, learning curves, confusion matrices |
 | `scripts/smoke_test.py`, `timing_pilot.py`, `lab_stability.py` | Environment check, step timing, CPU-vs-GPU stability lab |
 | `scripts/ravdess_probe.py`, `scripts/eda_ravdess/`, `notebooks/eda_ravdess.ipynb` | RAVDESS EDA behind ADR 0024 (exploration only) |
