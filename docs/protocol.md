@@ -75,6 +75,22 @@ test and write `val.json` instead.
 | `best.weights.h5`, `last-NNN.keras` | best epoch's weights; the resume point after NNN epochs |
 | `predictions.csv`, `test.json` | test predictions per clip; best epoch, epochs run, val at best, test metrics (overall, by sex, by corpus, `score`) |
 
+## After T1: T3a, T3b, T5 ([ADR 0027](adr/0027-v2-federated-and-new-kiosk-tests.md))
+
+Same data, splits and protocol 4 as T1, with the T1 winner's preset. Configs exist for both models (`_a`, `_b`); the
+loser's are deleted once T1 is decided. Each federated run records parameters, bytes per update and rounds (costs
+for T6).
+
+| Test | Config | Setup | Compared with | Measures |
+|---|---|---|---|---|
+| **T3a** | `t3a_fedavg_*` | `mffer.federated`, `partition: corpus`: client 1 = CREMA-D's 63 training actors (5,152 clips), client 2 = RAVDESS's 18 (792) | T1, same val/test actors | the cost of keeping each kiosk's data on the kiosk (real non-IID) |
+| **T3b** | `t3b_k{2,5,10}_*` | `partition: actor`: whole actors of both corpora dealt at random within sex (seed = split id). Run last | T3a (k = 2), and across k | non-IID cost (near-IID control); more, smaller kiosks. At k = 10 one split-0 client has no RAVDESS actor |
+| **T5** | `t5_cremad_to_ravdess_*`, `t5_ravdess_to_cremad_*` | `mffer.train` with `corpus: {train: X, test: Y}`: trains and selects on corpus X's actors of the split only, tests on Y's test actors (`train.corpus_rows`) | T1's score on Y | the price of having no data from that kiosk. RAVDESS → CREMA-D selects on 2 val actors and trains on 792 clips: weak and noisy by design |
+
+In a federated run one round is one local epoch on every client; `epochs.csv` has one row per round and the same
+stopping rule applies to rounds. In T5, `val_score` covers the training corpus only (the validation actors of the
+other corpus are not used).
+
 ## Which runs count
 
 `mffer.report.load_runs` gives every run directory a status: **counted** = the latest finished run per

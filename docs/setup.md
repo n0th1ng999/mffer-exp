@@ -121,7 +121,7 @@ Writes `processed/v2/mocanu.h5` (row order = `v2/clips.csv`). Needs `models/r3d1
 ## 4. Check
 
 ```bash
-python -m pytest -q tests                                   # 57 tests; V2 data tests skip without processed/v2/clips.csv
+python -m pytest -q tests                                   # 58 tests; V2 data tests skip without processed/v2/clips.csv
 python -m mffer.train configs/v2/smoke_a.yaml --split 0     # 2 epochs, val only: A runs end to end on V2
 python -m mffer.train configs/v2/smoke_b.yaml --split 0     # 3 epochs, val only: B runs end to end
 ```

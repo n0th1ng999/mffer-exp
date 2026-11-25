@@ -7,8 +7,7 @@ frames, under protocols 1–3 (V1 monitor: validation valence macro-F1). It was 
 [ADR 0024](adr/0024-v2-data-contract.md)) and protocol 4 ([ADR 0026](adr/0026-protocol-4-selection-score.md)).
 V1 runs are archived in `runs/_archive/v1-20261125/` (its `README.md` and `MANIFEST.csv` list them).
 
-The code is kept because parts of it are reused, and because the federated configs are templates for the next
-phase. It still runs, so it is guarded.
+The code is kept because parts of it are reused (labels, V1 splits, presets). It still runs, so it is guarded.
 
 ## How it is guarded
 
@@ -22,7 +21,7 @@ phase. It still runs, so it is guarded.
 
 | Item | Status | Notes |
 |---|---|---|
-| `configs/runs/*.yaml` (u1, u2, c1, c2, d1–d4, f1–f4, l1) | legacy | V1 experiments on CREMA-D. `f*_*.yaml` and `l1_local.yaml` show the `federated:` / `local:` config sections the next phase will reuse with `dataset: v2` |
+| `configs/runs/*.yaml` (u1, u2, c1, c2, d1–d4, f1–f4, l1) | legacy | V1 experiments on CREMA-D. V2's federated configs are `configs/v2/t3*` |
 | `configs/dev/*.yaml`, `scripts/dev_summary.py`, `./run dev` | legacy | V1 dev sweep (ADR 0017) of the optional encoder flags (ADRs 0018–0022), never completed; the flags stay off |
 | `mffer/baselines.py` (B0), `./run b0` | legacy | Majority-class baseline, reads `processed/clips.csv` (CREMA-D only) |
 | `mffer/data/features.py` → `cremad.h5`, `logmel.h5` | legacy | V1 features (whole clip, centre crop). V2 uses `mffer.data.v2` → `features.h5` |
@@ -31,7 +30,7 @@ phase. It still runs, so it is guarded.
 | `scripts/lab_stability.py`, `scripts/timing_pilot.py`, `scripts/smoke_test.py` | current tools on V1 data | Device and timing checks; they read V1 `cremad.h5` (smoke test uses random tensors) |
 | `mffer/data/cremad.py`, `processed/clips.csv` | **current** | V2's index starts from it |
 | `splits/split_{0,1,2}.json` | **current** | V2 split *i* = these CREMA-D actors + RAVDESS |
-| `mffer/federated.py` | **current** (next phase) | Supports `dataset: v2` and the `corpus` partition |
+| `mffer/federated.py` | **current** | Runs T3a / T3b (`dataset: v2`, partitions `corpus` and `actor`) |
 
 ## V1 experiment IDs (for reading old runs and ADRs)
 

@@ -124,7 +124,7 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
         <rect class="box" x="680" y="95" width="200" height="90" rx="8"/>
         <text x="695" y="122">val_score, 3 splits</text>
         <text class="small" x="695" y="142">higher mean wins</text>
-        <text class="small" x="695" y="160">→ federated learning</text>
+        <text class="small" x="695" y="160">→ T3a, T3b, T5</text>
         <text class="mono" x="695" y="177">mffer.federated</text>
         <path class="arrow" d="M630,75 C655,75 655,125 678,125"/>
         <path class="arrow" d="M630,205 C655,205 655,155 678,155"/>
@@ -145,6 +145,18 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
       </table>
     </div>
     <p class="caption">Three frozen splits in <code>splits/v2/split_{0,1,2}.json</code>; no actor appears in two parts.</p>
+    <h3>After T1: the winner goes on to three tests</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Test</th><th>Setup</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td>T3a</td><td>FedAvg, one client per corpus (CREMA-D kiosk, RAVDESS kiosk)</td><td>Cost of keeping each kiosk's data on it, against T1</td></tr>
+          <tr><td>T3b</td><td>FedAvg, k = 2, 5, 10 clients of random actors from both corpora</td><td>Near-IID control for T3a; cost of more, smaller kiosks</td></tr>
+          <tr><td>T5</td><td>Train on one corpus, test on the other, both directions</td><td>Price of having no data from a new kiosk</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">ADR 0027. Configs: <code>configs/v2/t3a_*</code>, <code>t3b_k*_*</code>, <code>t5_*</code>, in both model variants until T1 decides.</p>
   </section>
 
   <!-- 2. Code map -->

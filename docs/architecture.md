@@ -7,7 +7,7 @@
 ```mermaid
 flowchart LR
     R["👤 Researcher<br/><i>writes configs, launches runs,<br/>reads results</i>"]
-    S["<b>mffer-exp</b><br/>prepares V2 data, trains and evaluates<br/>models A and B; federated next"]
+    S["<b>mffer-exp</b><br/>prepares V2 data, trains and evaluates<br/>models A and B, centralised and federated"]
     C[("CREMA-D<br/>GitHub, git-lfs<br/>7,442 clips, 91 actors")]
     V[("RAVDESS<br/>Zenodo<br/>1,056 clips used, 24 actors")]
     W[("Pretrained weights<br/>3D ResNet-101 (Kinetics-700),<br/>ResNet-18 (ImageNet), YuNet")]
@@ -37,7 +37,7 @@ flowchart TB
         EXTB["<b>Model B features</b> (env mffer-torch)<br/>scripts/extract_mocanu.py"]
         DS[("<b>Dataset store</b><br/>../data/processed/v2: clips.csv, features.h5,<br/>media.csv, mocanu.h5<br/>+ splits/v2/ (in git)")]
         TRAIN["<b>Centralised trainer</b><br/>python -m mffer.train<br/>(./run t1a | t1b)"]
-        FED["<b>Federated simulator</b> (next phase)<br/>python -m mffer.federated"]
+        FED["<b>Federated simulator</b><br/>python -m mffer.federated<br/>(T3a, T3b)"]
         RUNS[("<b>Run store</b><br/>runs/&lt;config&gt;-s&lt;split&gt;-&lt;stamp&gt;/")]
         REP["<b>Reporting</b><br/>scripts/render_results.py → results.html<br/>python -m mffer.report → ledger, tables"]
     end
@@ -143,17 +143,18 @@ sequenceDiagram
 |---|---|
 | [`DEFAULTS`, `PROTOCOL`](../mffer/train.py#L46) | Protocol 4 values every run inherits: 150 / 20 / 10, monitor `val_score`, batch 16, `dataset: cremad` unless the config says `v2` |
 | [`should_stop`](../mffer/train.py#L51) | Budget spent, or at least `min_epochs` done and no improvement for `patience`. Shared with federated rounds |
-| [`val_scorer`](../mffer/train.py#L58), [`ValScore`](../mffer/train.py#L68) | Predict the val rows, build a predictions table, `metrics.score` → `val_score` and its four parts into the epoch's logs. First callback, so CSVLogger and EpochCheckpoint see it |
-| [`Reseed`](../mffer/train.py#L80) | Dropout state from `(seed, epoch)` at the start of each epoch |
-| [`save_atomic`](../mffer/train.py#L92), [`save_checkpoint`](../mffer/train.py#L99) | Write to a temp file then rename; keep only the latest `last-NNN` |
-| [`load_history`](../mffer/train.py#L109) | `epochs.csv` cut back to the latest resume point (a crash between row and checkpoint redoes that epoch exactly) |
-| [`EpochCheckpoint`](../mffer/train.py#L127) | Best weights on improvement, full model every epoch, sets `stop_training` by `should_stop`; rebuilds its state from `epochs.csv` on resume |
-| [`new_run`](../mffer/train.py#L161) | Creates the run directory; writes merged config and meta (git version, versions, machine, device). `--seed ≠ split` and `--client k` change the run name |
-| [`run`](../mffer/train.py#L184) | The whole run (diagram). `local:` configs train on `client_rows(...)[k]` only |
-| [`score_test`](../mffer/train.py#L256) | Loads `best.weights.h5`, predicts test once, writes `predictions.csv`, `test.json` (metrics via `metrics.compute`), inference ms per clip |
-| [`score_val`](../mffer/train.py#L234) | For `score_test: false`: `val.json` with the best epoch's validation row |
+| [`val_scorer`](../mffer/train.py#L67), [`ValScore`](../mffer/train.py#L77) | Predict the val rows, build a predictions table, `metrics.score` → `val_score` and its four parts into the epoch's logs. First callback, so CSVLogger and EpochCheckpoint see it |
+| [`Reseed`](../mffer/train.py#L89) | Dropout state from `(seed, epoch)` at the start of each epoch |
+| [`save_atomic`](../mffer/train.py#L101), [`save_checkpoint`](../mffer/train.py#L108) | Write to a temp file then rename; keep only the latest `last-NNN` |
+| [`load_history`](../mffer/train.py#L118) | `epochs.csv` cut back to the latest resume point (a crash between row and checkpoint redoes that epoch exactly) |
+| [`EpochCheckpoint`](../mffer/train.py#L136) | Best weights on improvement, full model every epoch, sets `stop_training` by `should_stop`; rebuilds its state from `epochs.csv` on resume |
+| [`new_run`](../mffer/train.py#L170) | Creates the run directory; writes merged config and meta (git version, versions, machine, device). `--seed ≠ split` and `--client k` change the run name |
+| [`corpus_rows`](../mffer/train.py#L58) | T5: with `corpus: {train: X, test: Y}`, keeps train and val rows of corpus X and test rows of corpus Y ([ADR 0027](adr/0027-v2-federated-and-new-kiosk-tests.md)) |
+| [`run`](../mffer/train.py#L193) | The whole run (diagram). `local:` configs train on `client_rows(...)[k]` only; `corpus:` configs go through `corpus_rows` |
+| [`score_test`](../mffer/train.py#L267) | Loads `best.weights.h5`, predicts test once, writes `predictions.csv`, `test.json` (metrics via `metrics.compute`), inference ms per clip |
+| [`score_val`](../mffer/train.py#L245) | For `score_test: false`: `val.json` with the best epoch's validation row |
 
-### `mffer.federated` (next phase)
+### `mffer.federated` (T3a, T3b)
 
 Entry point: `python -m mffer.federated <config> --split N` or `--resume`. A config adds
 `federated: {clients: N, partition: iid | actor | corpus, mu: <FedProx, optional>}`. One round = one local epoch
