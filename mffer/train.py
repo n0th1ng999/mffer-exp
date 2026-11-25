@@ -1,11 +1,11 @@
 """Centralised training of one configuration on one split.
 
-    python -m mffer.train configs/runs/c1_m1.yaml --split 0
-    python -m mffer.train configs/runs/l1_local.yaml --split 0 --client 1   # local-only: one client's rows
-    python -m mffer.train --resume runs/c1_m1-s0-20261118-2030      # continue after a crash
+    python -m mffer.train configs/v2/t1_a.yaml --split 0                  # or ./run t1a 0
+    python -m mffer.train configs/runs/l1_local.yaml --split 0 --client 1   # local-only: one client's rows (legacy V1 config)
+    python -m mffer.train --resume runs/t1_a-s0-20261125-1800       # continue after a crash
 
 Same protocol for every configuration: Adam 1e-4, batch 16, at most `max_epochs`, early stopping with
-`patience` on `monitor` (val valence macro-F1, the primary metric: ADR 0014), never before `min_epochs` (ADR 0023). The full model is saved after every epoch (so a
+`patience` on `monitor` (`val_score`, protocol 4: ADR 0026), never before `min_epochs` (ADR 0023). The full model is saved after every epoch (so a
 crash costs one epoch) and the best epoch's weights separately. The test split is scored exactly once, at
 the end, with the best weights; its predictions and metrics are written to the run directory.
 

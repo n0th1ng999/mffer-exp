@@ -1,0 +1,83 @@
+# Protocol: what T1 measures and how every run is scored
+
+> Last verified against the code: `9c193aa`, 25 Nov 2026. Protocol version: `mffer.train.PROTOCOL = 4`.
+
+## The question
+
+**T1: which model is carried into federated learning?** Model A (our multi-task CNN, config `t1_a`) against
+model B (Mocanu et al. 2023 on frozen encoders, config `t1_b`), centralised, on the V2 data (CREMA-D +
+RAVDESS), three actor splits each. The winner is the model with the higher mean **validation** `val_score`
+over the splits; test is reported but does not pick the winner ([ADR 0026](adr/0026-protocol-4-selection-score.md)).
+
+| | Model A (`t1_a`) | Model B (`t1_b`) |
+|---|---|---|
+| Preset | `d2` | `mocanu` |
+| Inputs | MFCC 13 × 100 of the speech; 10 aligned faces 224 × 224 | Frozen 3D ResNet-101 video features (6, 49, 2048); frozen ResNet-18 spectrogram features (6, 512) |
+| Heads (trained) | displayed emotion, perceived emotion, displayed valence, displayed intensity, perceived intensity | displayed emotion (+ embedding for the metric loss) |
+| Valence | its own head | read off the predicted emotion (`metrics.predictions_table`) |
+| Trained parameters | 0.30 M | 12.9 M |
+
+Details of both models: [models.md](models.md).
+
+## Data and splits
+
+- One clip index, `processed/v2/clips.csv`: 7,442 CREMA-D + 1,056 RAVDESS clips, CREMA-D's label schema
+  ([data.md](data.md)).
+- **Three frozen actor splits** `splits/v2/split_{0,1,2}.json`. Split *i* = V1 split *i*'s CREMA-D actors
+  (63 / 9 / 19 train / val / test) + RAVDESS's 24 actors by the same sex-stratified 70/10/20 rule with seed *i*
+  (18 / 2 / 4). Train, val and test actors are disjoint (asserted on load).
+- RAVDESS has only 2 validation actors (88 clips) per split, so its half of `val_score` is noisy.
+
+## Training protocol (identical for every configuration)
+
+All values come from `mffer.train.DEFAULTS`; a config can override them, the T1 configs don't.
+
+| Item | Value | Where |
+|---|---|---|
+| Optimiser | Adam, learning rate 1e-4, batch 16, float32 | `models.compile_model`, `DEFAULTS` |
+| Budget | at most 150 epochs | `DEFAULTS["max_epochs"]` |
+| Early stopping | patience 10 on `val_score`, never before epoch 20 | `train.should_stop`, [ADR 0023](adr/0023-minimum-epochs-before-early-stop.md) |
+| Monitor | `val_score` (higher is better) | `metrics.SCORE`, `train.ValScore` |
+| Seed | weight-init seed = split id (`--seed` overrides); every other seed derives from it | `models.derive_seed` |
+| Loss weights (A) | 1.0 per classification head, 0.2 per intensity head, divided by the head's label coverage on the training rows | `ModelSpec.loss_weights`, [ADR 0006](adr/0006-masked-heads-coverage.md) |
+| Missing labels | sample weight 0 (perceived labels and age on RAVDESS, tied CREMA-D votes, intensity outside IEO / neutral) | `pipeline.encode_labels` |
+| Device | CPU on macOS, CUDA on Linux/WSL2; recorded; resumed only on the same device | `mffer.device`, [ADR 0015](adr/0015-cuda-allowed-metal-not.md) |
+| Determinism | op determinism on; same commit + data + seed + device + packages = bit-identical run | [ADR 0016](adr/0016-deterministic-ops.md) |
+
+## The selection score
+
+```
+val_score = mean( mean(CREMA-D valence F1, RAVDESS valence F1),
+                  mean(CREMA-D emotion F1, RAVDESS emotion F1) )
+```
+
+Macro-F1 of the displayed labels on the validation actors (`metrics.score`). Averaging over corpora first keeps
+the 7× larger CREMA-D from deciding it; macro-F1 because always answering "negative" scores ~68% valence
+accuracy but only ~27% macro-F1. Every epoch's `epochs.csv` row has `val_score` and its four parts
+(`val_cremad_displayed_valence_macro_f1`, …).
+
+## Test once
+
+The test actors are read exactly once, after training, with the best epoch's weights (`train.score_test`,
+[ADR 0003](adr/0003-test-once-val-selected.md)). Configs with `score_test: false` (the smoke configs) never read
+test and write `val.json` instead.
+
+## What a run records
+
+`runs/<config>-s<split>-<yyyymmdd-hhmm>/`:
+
+| File | Content |
+|---|---|
+| `config.yaml` | the config merged with `DEFAULTS` (so the protocol used is in the run) |
+| `meta.json` | split, seed, git version, TF/Keras versions, machine, device, GPU, parameters, label coverage, applied loss weights, training minutes, inference ms per clip |
+| `audio_stats.json` | MFCC normalisation statistics of the training rows |
+| `epochs.csv` | one row per epoch: train and val losses and metrics, `val_score` and its parts |
+| `best.weights.h5`, `last-NNN.keras` | best epoch's weights; the resume point after NNN epochs |
+| `predictions.csv`, `test.json` | test predictions per clip; best epoch, epochs run, val at best, test metrics (overall, by sex, by corpus, `score`) |
+
+## Which runs count
+
+`mffer.report.load_runs` gives every run directory a status: **counted** = the latest finished run per
+(config, split) on CPU or CUDA under protocol 4 with monitor `val_score`; older ones are *superseded*;
+runs of an older protocol or monitor are *invalid*; Metal runs are *invalid (GPU)*; runs without `test.json` are
+*incomplete*, or *dev (val only)* when they wrote `val.json`. `results.html` uses the same rule.

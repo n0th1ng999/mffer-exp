@@ -1,7 +1,8 @@
-"""One model builder for every configuration (M1, the design-ladder steps, M3).
+"""One model builder for every configuration: model A (preset d2 in T1; the V1 ladder M1 ... M3) and model B
+(preset mocanu, ADR 0025).
 
-Configurations differ only by the flags in `ModelSpec`, so a step of the ladder changes exactly what its
-flags say. Layer sizes follow Table 1 of the paper draft.
+Configurations differ only by the flags in `ModelSpec`, so a preset changes exactly what its flags say.
+Walkthrough with diagrams: docs/models.md.
 """
 from dataclasses import dataclass, field, replace
 

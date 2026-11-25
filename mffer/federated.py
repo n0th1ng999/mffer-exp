@@ -3,7 +3,8 @@
     python -m mffer.federated configs/runs/f2_actor.yaml --split 0
     python -m mffer.federated --resume runs/f2_actor-s0-20261124-2310      # continue after a crash
 
-A config adds `federated: {clients: N, partition: iid | actor}` to the usual run config. The protocol matches
+A config adds `federated: {clients: N, partition: iid | actor | corpus}` to the usual run config (`corpus`: one
+client per corpus, V2 only). The protocol matches
 `mffer.train`: same model, Adam 1e-4, batch 16, at most `max_epochs` rounds, early stopping with `patience`
 on `monitor` (never before `min_epochs`, ADR 0023), test scored once with the best round's weights. One round = one local epoch on every client,
 i.e. one pass over all training rows, so rounds and centralised epochs cost the same.

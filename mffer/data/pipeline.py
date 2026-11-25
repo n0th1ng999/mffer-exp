@@ -1,6 +1,7 @@
-"""Input pipeline: rows of CREMA-D -> batches of (inputs, targets, sample_weights) for Keras.
+"""Input pipeline: rows of a dataset (V1 CREMA-D or V2 CREMA-D + RAVDESS) -> batches of (inputs, targets,
+sample_weights) for Keras.
 
-Design and decisions: docs/pipeline-design.md. Owns three invariants:
+Walkthrough: docs/data.md. Owns three invariants:
 - normalisation statistics come only from the rows the model trains on (`fit_stats`);
 - a missing label (tied perceived vote, displayed intensity outside IEO) gets sample weight 0;
 - the same rows, seed and statistics give the same batches; evaluation keeps row order.

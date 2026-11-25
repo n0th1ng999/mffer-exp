@@ -2,7 +2,7 @@
 
 The run directories are the only source. `./run` calls this after every run; by hand (mffer env):
 `conda run -n mffer python scripts/render_results.py`. Which runs count comes from `mffer.report.load_runs`,
-so this page and the paper tables always agree (latest finished CPU run per config and split, selected on
+so this page and the paper tables always agree (latest finished CPU or CUDA run per config and split, selected on
 the current monitor).
 
 The page: a summary per experiment (mean ± sd over splits), a list of runs, and for the selected run its
