@@ -176,7 +176,7 @@ on every client; Flower runs clients one at a time in one simulation.
 |---|---|
 | [`predictions_table`](../mffer/metrics.py#L32) | One row per clip: metadata (incl. `corpus`), and per head `_true`, `_pred`, `_mask`. For a single-task emotion model (B) it adds valence from the predicted emotion and marks `valence_from_emotion` |
 | [`score`](../mffer/metrics.py#L58) | Protocol 4's `val_score` and its per-corpus parts (see [protocol.md](protocol.md#the-selection-score)) |
-| [`compute`](../mffer/metrics.py#L71) | Test metrics: accuracy and macro-F1 per classification head (overall, by sex, by corpus), MAE per intensity head, `score`, and the IEO intensity-ordering check |
+| [`compute`](../mffer/metrics.py#L73) | Test metrics: accuracy and macro-F1 per classification head (overall, by sex, by corpus), MAE per intensity head, `score`, and the IEO intensity-ordering check. A head with no labelled clip in the scored rows reports `{"n": 0}` instead of failing (T5 CREMA-D → RAVDESS, T6 on MELD) |
 
 ### `mffer.evaluate` (T6)
 

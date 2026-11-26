@@ -97,16 +97,16 @@ Evaluation only ([ADR 0030](adr/0030-t6-zero-shot-on-meld.md)): MELD (Poria et a
 `processed/meld/`, read by `Cremad(dataset="meld")`.
 
 ```bash
-python -m mffer.data.meld index       # clips.csv (V2 label schema) + skipped.csv
-python -m mffer.data.meld wavs        # 16 kHz mono wavs from the mp4s (ffmpeg)
+python -m mffer.data.meld wavs        # first: 16 kHz mono wavs from the mp4s (ffmpeg)
+python -m mffer.data.meld index       # clips.csv (V2 label schema) + skipped.csv; asserts the wavs exist
 python -m mffer.data.meld features    # features.h5 + media.csv, the same T0 contract (v2.write_features)
 ```
 
 | Function | What it does |
 |---|---|
 | [`labels_to_clips`](../mffer/data/meld.py#L53) | MELD rows → the V2 columns: emotion map (surprise → NaN, masked), valence from the emotion, MELD's `sentiment` kept as its own column; sex for the six main characters (others "Unknown"); actor id 3000 + speaker index; no intensity, perceived labels or age |
-| [`build_index`](../mffer/data/meld.py#L77) | Probes every mp4 (`_probe`); a clip whose video is missing or decodes to no frames goes to `skipped.csv` and is left out, never zero-filled |
-| [`write_wavs`](../mffer/data/meld.py#L98) | ffmpeg → 16 kHz mono wavs in `MELD/wav_test/` (librosa can't read the mp4s here) |
+| [`build_index`](../mffer/data/meld.py#L77) | Needs the wavs (asserted). Probes every mp4 (`_probe`); a clip whose video or wav is missing or decodes to no frames goes to `skipped.csv` and is left out, never zero-filled |
+| [`write_wavs`](../mffer/data/meld.py#L99) | ffmpeg → 16 kHz mono wavs in `MELD/wav_test/` (librosa can't read the mp4s here) |
 
 ## Input pipeline (`mffer/data/pipeline.py`)
 

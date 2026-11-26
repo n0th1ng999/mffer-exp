@@ -3,7 +3,7 @@
 > Last verified against the code: `e33d870` + fetch_data.py, environment-torch.yml, 25 Nov 2026.
 
 Needs conda, git, git-lfs and ffmpeg, an NVIDIA GPU for reasonable T1 times (CPU works), and about 60 GB of
-disk (CREMA-D ~20 GB with features, RAVDESS speech zips 13.6 GB plus ~7 GB unpacked, V2 features and `mocanu.h5`).
+disk (CREMA-D ~20 GB with features, RAVDESS speech zips 13.6 GB plus ~7 GB unpacked, V2 features and `mocanu.h5`; MELD 10.9 GB archive plus its test split, for T6).
 
 ## 1. Layout on disk
 
@@ -79,10 +79,10 @@ python -m mffer.data.cremad --summary    # checks the commit, writes ../data/pro
 `processed/clips.csv` (CREMA-D) is required: `mffer.data.v2 index` starts from it. The V1 feature file
 `cremad.h5` (`python -m mffer.data.features`) is **not** needed for V2 runs.
 
-### RAVDESS and the pretrained models
+### RAVDESS, MELD and the pretrained models
 
 ```bash
-python scripts/fetch_data.py           # downloads what is missing, verifies every hash, unpacks RAVDESS
+python scripts/fetch_data.py           # downloads what is missing, verifies every hash, unpacks RAVDESS and MELD test
 python scripts/fetch_data.py --check   # verify only, no network (~20 s)
 ```
 
@@ -93,6 +93,7 @@ silently changing results:
 |---|---|---|
 | RAVDESS: the 25 speech zips V2 uses (24 audio-video actors + audio speech, 13.6 GB) → `RAVDESS/raw/` | Zenodo record 1188976 (Livingstone & Russo 2018), **CC BY-NC-SA 4.0, non-commercial** | Zenodo's MD5 per zip |
 | Unpacked `RAVDESS/video_speech/Actor_XX/01-01-*.mp4` (audio-video only; the zips' video-only copies are skipped) and `audio_speech/Actor_XX/03-01-*.wav` | the zips above | 24 actors × 60 files each, checked |
+| MELD: `MELD.Raw.tar.gz` → `MELD/raw/`, test split unpacked to `MELD/` (T6 only) | Hugging Face `declare-lab/MELD` (Poria et al. 2019), **GPL-3.0** | sha256 `a56b4407…`, 10,878,146,150 bytes |
 | `models/face_detection_yunet_2023mar.onnx` (face detector, `mffer.data.media`) | OpenCV Zoo, downloaded by the script | sha256 `8f2383e4…`, 232,589 bytes |
 | `models/r3d101_K_200ep.pth` (model B's video encoder) | **manual**: the "Pre-trained models" Google Drive folder in the README of [3D-ResNets-PyTorch](https://github.com/kenshohara/3D-ResNets-PyTorch) (Drive has no stable direct link; the script prints it) | sha256 `328230bb…`, 694,002,287 bytes |
 
@@ -121,16 +122,17 @@ Writes `processed/v2/mocanu.h5` (row order = `v2/clips.csv`). Needs `models/r3d1
 
 ### MELD (T6 only)
 
-T6 needs MELD's test split ([ADR 0030](adr/0030-t6-zero-shot-on-meld.md)). Source: `MELD.Raw.tar.gz` from the
-authors' lab on Hugging Face (`https://huggingface.co/datasets/declare-lab/MELD/resolve/main/MELD.Raw.tar.gz`;
-the University of Michigan server refuses connections from here), 10,878,146,150 bytes, sha256
-`a56b4407d574195cbce470d86f9c9d72fcfea59b0e34502ecd4babee4a5c613e`, licence GPL-3.0.
-
-*Not scripted yet:* the download and unpack step is being added to `scripts/fetch_data.py` (as on 26 Nov 2026);
-until then, download the archive into `../data/MELD/raw/` and check its sha256. Then build the T6 inputs:
+T6 needs MELD's test split ([ADR 0030](adr/0030-t6-zero-shot-on-meld.md)). `python scripts/fetch_data.py` (above)
+fetches it with everything else: `MELD.Raw.tar.gz` (10.9 GB) from the authors' lab on Hugging Face (declare-lab/MELD;
+the University of Michigan server refuses connections from here), verified by sha256, kept in `../data/MELD/raw/`.
+Only the test split is unpacked: `MELD/test_sent_emo.csv` (2,610 utterances) and
+`MELD/output_repeated_splits_test/*.mp4` (2,615 mp4s; 5 have no label row and are not indexed). Then build the T6
+inputs, **in this order** (`index` checks every wav, so `wavs` comes first):
 
 ```bash
-python -m mffer.data.meld index && python -m mffer.data.meld wavs && python -m mffer.data.meld features
+python -m mffer.data.meld wavs        # 16 kHz mono wavs from the mp4s (ffmpeg)
+python -m mffer.data.meld index       # processed/meld/clips.csv + skipped.csv
+python -m mffer.data.meld features    # processed/meld/features.h5 + media.csv
 ```
 
 ## 4. Check
