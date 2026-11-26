@@ -135,9 +135,22 @@ def spectrogram_windows(signal: np.ndarray) -> np.ndarray:
     return out
 
 
+def augment_faces(faces: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Model A's video augmentation (mffer.data.pipeline.augment, ADR 0021) on one clip's faces: the same
+    horizontal flip (p 0.5) and random square crop of 200-224 px, resized back to 224, for every frame."""
+    flip, side = rng.random() < 0.5, int(rng.integers(200, SIZE + 1))
+    top, left = (int(v) for v in rng.integers(0, SIZE - side + 1, 2))
+    out = np.empty_like(faces)
+    for f, face in enumerate(faces):
+        crop = face[top:top + side, left:left + side]
+        crop = cv2.resize(crop, (SIZE, SIZE), interpolation=cv2.INTER_AREA) if side < SIZE else crop
+        out[f] = crop[:, ::-1] if flip else crop
+    return out
+
+
 class Clips(torch.utils.data.Dataset):
-    def __init__(self, clips: pd.DataFrame):
-        self.clips, self.aligner = clips, None
+    def __init__(self, clips: pd.DataFrame, view: int = 0):
+        self.clips, self.aligner, self.view = clips, None, view
 
     def __len__(self):
         return len(self.clips)
@@ -152,6 +165,8 @@ class Clips(torch.utils.data.Dataset):
         frames, fps = media.decode(DATA / row.video)
         picks = media.frame_picks(len(frames), fps, (start, end), N_SNIPPETS * SNIPPET)
         faces, share = self.aligner.faces(frames, picks)                      # (96, 224, 224, 3) RGB uint8
+        if self.view:                                                         # augmented view (seed: row, view)
+            faces = augment_faces(faces, np.random.default_rng([int(i), self.view]))
         video = torch.from_numpy(faces).reshape(N_SNIPPETS, SNIPPET, SIZE, SIZE, 3).permute(0, 4, 1, 2, 3)
         return i, video.contiguous(), torch.from_numpy(spectrogram_windows(speech)), share
 
@@ -162,15 +177,19 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="only the first N clips (timing check; writes mocanu-<N>.h5)")
     parser.add_argument("--workers", type=int, default=16)
     parser.add_argument("--batch", type=int, default=4, help="clips per GPU batch")
+    parser.add_argument("--view", type=int, default=0,
+                        help="0: the clean features (mocanu.h5); k > 0: augmented view k, video only "
+                             "(mocanu-view<k>.h5), for model B's training-time augmentation")
     args = parser.parse_args()
     clips = pd.read_csv(OUT / "clips.csv").iloc[:args.limit]
     device = torch.device("cuda")
     video_net, audio_net = video_encoder(device), audio_encoder(device)
     mean = torch.tensor(KINETICS_MEAN, device=device).view(1, 3, 1, 1, 1)
     std = torch.tensor(KINETICS_STD, device=device).view(1, 3, 1, 1, 1)
-    loader = torch.utils.data.DataLoader(Clips(clips), batch_size=args.batch, num_workers=args.workers,
+    loader = torch.utils.data.DataLoader(Clips(clips, args.view), batch_size=args.batch, num_workers=args.workers,
                                          prefetch_factor=2, persistent_workers=False)
-    target = OUT / ("mocanu.h5" if args.limit is None else f"mocanu-{args.limit}.h5")
+    name = "mocanu" if not args.view else f"mocanu-view{args.view}"
+    target = OUT / (f"{name}.h5" if args.limit is None else f"{name}-{args.limit}.h5")
     partial_file, n = target.with_suffix(".partial.h5"), len(clips)
     shares = np.zeros(n, np.float32)
     start = time.perf_counter()

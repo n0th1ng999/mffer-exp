@@ -44,6 +44,7 @@ AUDIO_FILES = {"mfcc": "cremad.h5", "logmel": "logmel.h5"}
 DATASETS = {"cremad": ("", {"mfcc": "cremad.h5", "logmel": "logmel.h5"}),
             "v2": ("v2", {"mfcc": "features.h5"})}
 MOCANU_FILE = "mocanu.h5"
+MOCANU_VIEWS = 4   # augmented views of model B's features (mocanu-view<k>.h5, k = 1..4; scripts/extract_mocanu.py)
 
 
 class Cremad:
@@ -61,6 +62,7 @@ class Cremad:
         self.targets, self.weights = encode_labels(self.clips)
         self._audio = {"mfcc": (self.h5["audio"][:], self.h5["audio_frames"][:])}   # 3.9 MB, kept in memory
         self._mocanu = None
+        self._views: dict[int, h5py.File] = {}
 
     def _open(self, name: str) -> h5py.File:
         h5 = h5py.File(self.processed / name, "r")
@@ -89,10 +91,17 @@ class Cremad:
             out["video"] = np.stack([self.h5["video"][i] for i in rows])
         return out
 
-    def read_mocanu(self, rows: np.ndarray) -> dict[str, np.ndarray]:
-        """Model B's frozen features (float16 on disk -> float32): video (6, 49, 2048), audio (6, 512)."""
+    def read_mocanu(self, rows: np.ndarray, views: np.ndarray | None = None) -> dict[str, np.ndarray]:
+        """Model B's frozen features (float16 on disk -> float32): video (6, 49, 2048), audio (6, 512). `views`
+        (training with augmentation only): per row 0 = clean, k = augmented view k (video; audio is not
+        augmented, as for model A)."""
         h5 = self.mocanu()
-        return {"mocanu_video": np.stack([h5["video"][i] for i in rows]).astype(np.float32),
+        video = []
+        for row, view in zip(rows, views if views is not None else np.zeros(len(rows), int), strict=True):
+            if view and view not in self._views:
+                self._views[view] = self._open(f"mocanu-view{view}.h5")
+            video.append((self._views[view] if view else h5)["video"][row])
+        return {"mocanu_video": np.stack(video).astype(np.float32),
                 "mocanu_audio": np.stack([h5["audio"][i] for i in rows]).astype(np.float32)}
 
 
@@ -234,8 +243,11 @@ def make_dataset(data: Cremad, rows: np.ndarray, spec: ModelSpec, stats: AudioSt
         rng = np.random.default_rng(derive_seed(seed, epoch, 1))
         for start in range(0, len(order), batch_size):
             batch = order[start:start + batch_size]
-            x = _inputs(data, batch, spec, stats)
-            if training and spec.augment:
+            if training and spec.augment and spec.arch == "mocanu":   # B: one stored view per clip (ADR 0029)
+                x = data.read_mocanu(batch, rng.integers(0, MOCANU_VIEWS + 1, len(batch)))
+            else:
+                x = _inputs(data, batch, spec, stats)
+            if training and spec.augment and spec.arch != "mocanu":
                 x = augment(x, spec, rng)
             w = {h: data.weights[h][batch] for h in spec.heads}
             if valence is not None:

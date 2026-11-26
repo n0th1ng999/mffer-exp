@@ -26,8 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RUN_DIR = re.compile(r"^(?P<config>.+)-s(?P<split>\d)-(?P<stamp>\d{8}-\d{4})$")
 EXPERIMENTS = {  # config name -> (ID, description): the V2 tests (ADRs 0024-0028); V1's page is in runs/_archive
     "t1_a": ("T1.1", "Model A: CNN (D2), from scratch"),
-    "t1_a_aug": ("T1.3", "Model A + augmentation (flip, crop)"),
+    "t1_a_aug": ("T1.1", "Model A + augmentation (flip, crop)"),
     "t1_b": ("T1.2", "Model B: Mocanu et al. 2023, frozen encoders"),
+    "t1_b_aug": ("T1.2", "Model B + augmentation (flip, crop)"),
     "t3a_fedavg_a": ("T3a", "FedAvg, one client per corpus"),
     "t5_cremad_to_ravdess_a": ("T5", "New kiosk: trained on CREMA-D, tested on RAVDESS"),
     "t5_ravdess_to_cremad_a": ("T5", "New kiosk: trained on RAVDESS, tested on CREMA-D"),

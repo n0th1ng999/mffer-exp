@@ -40,3 +40,4 @@ Rules:
 | [0026](0026-protocol-4-selection-score.md) | Protocol 4: select on the mean of valence and emotion macro-F1 per corpus | Accepted, 25 Nov 2026; winner rule amended by 0028 |
 | [0027](0027-v2-federated-and-new-kiosk-tests.md) | V2 tests after T1: FedAvg per corpus (T3a), random actor clients (T3b), new kiosk (T5) | Accepted, 25 Nov 2026 |
 | [0028](0028-t1-winner-model-a.md) | T1 winner: model A, chosen for size and inference time over B's validation lead | Accepted, 26 Nov 2026 |
+| [0029](0029-augmentation-as-a-t1-variant-of-both-models.md) | Augmentation is a variant of both T1 models (T1.1 A, T1.2 B), with stored views for B | Accepted, 26 Nov 2026 |
