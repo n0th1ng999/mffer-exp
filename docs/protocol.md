@@ -33,8 +33,14 @@ resized to 224, the same for every frame. Audio is never augmented. Validation a
 | A + aug | on the pixels, fresh for every clip and epoch (`pipeline.augment`) |
 | B + aug | B never sees pixels while training (frozen encoders), so the encoders are run again on 4 augmented views of each clip, stored as `mocanu-view<k>.h5`; each epoch each clip takes one of the 5 views (clean + 4). Weaker than A's, and reported as such |
 
-ADR 0026's rule (highest mean `val_score`) picks **within** A: `t1_a` vs `t1_a_aug` decides the model of T3a,
-T3b and T5 (pending).
+ADR 0026's rule (highest mean `val_score`) picks **within** A. **Result: A + aug.**
+
+| Mean over splits 0, 1, 2 | `t1_a` | `t1_a_aug` |
+|---|---|---|
+| `val_score` | 0.707 | **0.747** |
+| test score | 0.693 | 0.728 |
+
+So T3a, T5 and T3b use model A with `augment: true` (their configs set it).
 
 | | Model A (`t1_a`) | Model B (`t1_b`) |
 |---|---|---|
@@ -104,8 +110,10 @@ test and write `val.json` instead.
 
 ## After T1: T3a, T3b, T5 ([ADR 0027](adr/0027-v2-federated-and-new-kiosk-tests.md))
 
-Same data, splits and protocol 4 as T1, with model A (preset `d2`, with or without augmentation as decided by
-`t1_a` vs `t1_a_aug`). Order: T3a, T5, then T3b. B's federated variant is not run (ADR 0028). Each federated run records parameters, bytes per update and rounds (costs
+Same data, splits and protocol 4 as T1, with model A + aug (preset `d2`, `augment: true`; the T1.1 winner).
+Order, queued after `t1_b_aug`: T3a, T5 (both directions), then T3b (k = 2, 5, 10). T3a keeps per-client audio
+normalisation ([ADR 0008](adr/0008-per-client-normalisation.md)) and T3b keeps the actor-only split, as decided
+on 26 Nov 2026. B's federated variant is not run (ADR 0028). Each federated run records parameters, bytes per update and rounds (costs
 for T6).
 
 | Test | Config | Setup | Compared with | Measures |

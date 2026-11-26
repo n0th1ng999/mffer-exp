@@ -25,8 +25,10 @@ should stay on the kiosk. The repository is at **V2, protocol 4**:
     RAVDESS ([ADR 0026](docs/adr/0026-protocol-4-selection-score.md)).
   - **Augmented variants** ([ADR 0029](docs/adr/0029-augmentation-as-a-t1-variant-of-both-models.md)): T1.1 = A and
     A + aug (`t1_a_aug`), T1.2 = B and B + aug (`t1_b_aug`), same flip/crop rule on the faces, audio unchanged.
-    The better of `t1_a` and `t1_a_aug` on mean `val_score` is the model of the tests below (pending).
-- **After T1** ([ADR 0027](docs/adr/0027-v2-federated-and-new-kiosk-tests.md)), model A only, in this order:
+    **A + aug won T1.1** (mean `val_score` 0.747 vs 0.707; test 0.728 vs 0.693), so the tests below use model A
+    with `augment: true`.
+- **After T1** ([ADR 0027](docs/adr/0027-v2-federated-and-new-kiosk-tests.md)), model A + aug only, in this order
+  (queued after `t1_b_aug`):
   - **T3a:** FedAvg, one client per corpus (CREMA-D kiosk, RAVDESS kiosk): the cost of keeping each kiosk's data on it.
   - **T5:** new kiosk: train on one corpus, test on the other's test actors, both directions (centralised).
   - **T3b:** FedAvg, k = 2, 5, 10 clients of random whole actors from both corpora: near-IID control, run last.
