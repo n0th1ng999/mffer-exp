@@ -289,7 +289,9 @@ def print_test(test: dict) -> None:
                  "displayed_emotion", "perceived_emotion"):
         if head not in test:
             continue
-        if "mae" in test[head]:
+        if not test[head]["n"]:   # no label of this head in the test rows (metrics.compute)
+            print(f"test {head}: no labelled clips")
+        elif "mae" in test[head]:
             print(f"test {head}: MAE {test[head]['mae']:.3f}")
         else:
             print(f"test {head}: macro-F1 {test[head]['macro_f1']:.3f}, accuracy {test[head]['accuracy']:.3f}")
