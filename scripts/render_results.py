@@ -24,14 +24,16 @@ from mffer.train import DEFAULTS
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_DIR = re.compile(r"^(?P<config>.+)-s(?P<split>\d)-(?P<stamp>\d{8}-\d{4})$")
-EXPERIMENTS = {  # config name -> (README ID, description), in README order (B0 has its own row)
-    "u1_audio": ("U1", "Audio-only"), "u2_video": ("U2", "Video-only"),
-    "c1_m1": ("C1", "M1 audio-visual baseline"), "c2_m3": ("C2", "M3 full model"),
-    "d1": ("D1", "M1 + deeper visual encoder"), "d2": ("D2", "D1 + gating"),
-    "d3": ("D3", "D2 + demographics"), "d4": ("D4", "D2 + text"),
-    "f1_iid": ("F1", "FL-IID, 2 clients"), "f2_actor": ("F2", "FL-non-IID, 2 clients"),
-    "f3_actor4": ("F3", "FL-non-IID, 4 clients"), "f4_fedprox": ("F4", "FedProx, 2 clients"),
-    "l1_local_c0": ("L1", "Local-only, client 0"), "l1_local_c1": ("L1", "Local-only, client 1"),
+EXPERIMENTS = {  # config name -> (ID, description): the V2 tests (ADRs 0024-0028); V1's page is in runs/_archive
+    "t1_a": ("T1.1", "Model A: CNN (D2), from scratch"),
+    "t1_a_aug": ("T1.3", "Model A + augmentation (flip, crop)"),
+    "t1_b": ("T1.2", "Model B: Mocanu et al. 2023, frozen encoders"),
+    "t3a_fedavg_a": ("T3a", "FedAvg, one client per corpus"),
+    "t5_cremad_to_ravdess_a": ("T5", "New kiosk: trained on CREMA-D, tested on RAVDESS"),
+    "t5_ravdess_to_cremad_a": ("T5", "New kiosk: trained on RAVDESS, tested on CREMA-D"),
+    "t3b_k2_a": ("T3b", "FedAvg, 2 random-actor clients"),
+    "t3b_k5_a": ("T3b", "FedAvg, 5 random-actor clients"),
+    "t3b_k10_a": ("T3b", "FedAvg, 10 random-actor clients"),
 }
 B0_CONFIG = "b0_majority"   # python -m mffer.baselines; its mean over splits is the "≤ B0" reference
 BASELINE: dict[str, float] = {}   # "<head>.<metric>" -> B0 mean over splits
@@ -41,17 +43,17 @@ CLASSES = {  # fixed order, as in mffer/data/cremad.py
     "displayed_valence": ["negative", "neutral", "positive"],
 }
 # (label, head, metric, higher is better), in the paper's priority order (metrics.PRIORITY, ADR 0014)
-COLUMNS = [
-    ("Valence F1 (primary)", "displayed_valence", "macro_f1", True),
+COLUMNS = [  # protocol 4 (ADR 0026): the selection score and its four parts, on test; then the other heads
+    ("Score (val-selected)", "score", "score", True),
+    ("Valence F1 CREMA-D", "score", "cremad_displayed_valence_macro_f1", True),
+    ("Valence F1 RAVDESS", "score", "ravdess_displayed_valence_macro_f1", True),
+    ("Emotion F1 CREMA-D", "score", "cremad_displayed_emotion_macro_f1", True),
+    ("Emotion F1 RAVDESS", "score", "ravdess_displayed_emotion_macro_f1", True),
+    ("Valence F1 (pooled)", "displayed_valence", "macro_f1", True),
+    ("Emotion F1 (pooled)", "displayed_emotion", "macro_f1", True),
     ("Displayed intensity MAE", "displayed_intensity", "mae", False),
-    ("Perceived intensity MAE", "perceived_intensity", "mae", False),
-    ("Valence acc", "displayed_valence", "accuracy", True),
-    ("Displayed emotion F1", "displayed_emotion", "macro_f1", True),
-    ("Displayed emotion acc", "displayed_emotion", "accuracy", True),
-    ("Perceived emotion F1", "perceived_emotion", "macro_f1", True),
-    ("Perceived emotion acc", "perceived_emotion", "accuracy", True),
 ]
-RUN_COLUMNS = COLUMNS[:4]   # runs list: the prioritised scores only
+RUN_COLUMNS = COLUMNS[:5]   # runs list: the score and its parts
 
 
 def confusion(path: Path) -> dict:
@@ -140,7 +142,7 @@ def summary_table(runs: list[dict]) -> str:
     base = "".join(f"<td>{fmt(BASELINE.get(f'{h}.{m}'), m == 'mae')}</td>" for _, h, m, _ in COLUMNS)
     n_b0 = sum(r["config"] == B0_CONFIG and r["status"] == "counted" for r in runs)
     rows = [f'<tr class="baseline"><td>B0</td><td>Majority class / constant <span class="sd">(mean over splits)'
-            f"</span></td><td>{n_b0} / 3</td>{base}</tr>"]
+            f"</span></td><td>{n_b0} / 3</td>{base}</tr>"] if n_b0 else []
     for config, (eid, desc) in EXPERIMENTS.items():
         counted = [r for r in runs if r["config"] == config and r["status"] == "counted"]
         if not counted:
