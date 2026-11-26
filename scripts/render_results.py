@@ -35,6 +35,7 @@ EXPERIMENTS = {  # config name -> (ID, description): the V2 tests (ADRs 0024-002
     "t3b_k2_a": ("T3b", "FedAvg, 2 random-actor clients"),
     "t3b_k5_a": ("T3b", "FedAvg, 5 random-actor clients"),
     "t3b_k10_a": ("T3b", "FedAvg, 10 random-actor clients"),
+    "t6_meld": ("T6", "Zero-shot on MELD (TV, in the wild): the best federated model, test only"),
 }
 B0_CONFIG = "b0_majority"   # python -m mffer.baselines; its mean over splits is the "≤ B0" reference
 BASELINE: dict[str, float] = {}   # "<head>.<metric>" -> B0 mean over splits

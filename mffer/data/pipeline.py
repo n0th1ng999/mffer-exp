@@ -42,7 +42,8 @@ AUDIO_FILES = {"mfcc": "cremad.h5", "logmel": "logmel.h5"}
 # V2 (ADR 0024): CREMA-D + RAVDESS in <processed>/v2; MFCC + aligned faces in features.h5, model B's frozen
 # pretrained features in mocanu.h5 (scripts/extract_mocanu.py).
 DATASETS = {"cremad": ("", {"mfcc": "cremad.h5", "logmel": "logmel.h5"}),
-            "v2": ("v2", {"mfcc": "features.h5"})}
+            "v2": ("v2", {"mfcc": "features.h5"}),
+            "meld": ("meld", {"mfcc": "features.h5"})}   # T6: MELD test split, evaluation only (mffer.data.meld)
 MOCANU_FILE = "mocanu.h5"
 MOCANU_VIEWS = 4   # augmented views of model B's features (mocanu-view<k>.h5, k = 1..4; scripts/extract_mocanu.py)
 

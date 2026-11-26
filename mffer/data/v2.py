@@ -139,8 +139,9 @@ def extract(args):
                                  n_video_frames=len(frames), fps=fps)
 
 
-def write_features(limit: int | None, workers: int) -> None:
-    out = directory()
+def write_features(limit: int | None, workers: int, out=None) -> None:
+    """features.h5 + media.csv for `<out>/clips.csv` (default: the V2 directory; MELD, T6, reuses this unchanged)."""
+    out = out or directory()
     clips = pd.read_csv(out / "clips.csv").iloc[:limit]
     data = load_paths().raw.parent
     target = out / ("features.h5" if limit is None else f"features-{limit}.h5")
