@@ -1,4 +1,5 @@
-"""Download and verify the external inputs of V2 that are not in git: RAVDESS and the pretrained models.
+"""Download and verify the external inputs of V2 that are not in git: RAVDESS, MELD's test split and the pretrained
+models.
 
     python scripts/fetch_data.py                 # download what is missing, verify everything, unpack RAVDESS
     python scripts/fetch_data.py --check         # verify only (no network): hashes, then unpacked clip counts
@@ -14,6 +15,12 @@ speech zip; 13.6 GB), out of 49. Each zip is checked against Zenodo's MD5 and ke
   video-only copies, modality 02, which V2 does not use), 60 per actor, 1,440 in total;
 - RAVDESS/audio_speech/Actor_XX/03-01-*.wav: 60 per actor, 1,440 in total.
 
+MELD (T6, ADR 0030): Poria et al. (2019), licence GPL-3.0. `MELD.Raw.tar.gz` (10.9 GB) is the authors' own copy on
+Hugging Face (declare-lab/MELD; the university server refused connections), pinned by SHA-256 and kept in MELD/raw/.
+Only the test split is unpacked: MELD/test_sent_emo.csv (2,610 utterances) and
+MELD/output_repeated_splits_test/dia<D>_utt<U>.mp4 (macOS "._" resource files skipped). Then
+`python -m mffer.data.meld wavs | index | features`.
+
 Models (models/):
 - face_detection_yunet_2023mar.onnx: YuNet face detector, OpenCV Zoo (MIT), used by mffer.data.media.
 - r3d101_K_200ep.pth: 3D ResNet-101 on Kinetics-700 (Hara et al. 2018, github.com/kenshohara/3D-ResNets-PyTorch,
@@ -23,6 +30,7 @@ Models (models/):
 import argparse
 import hashlib
 import sys
+import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -69,6 +77,11 @@ R3D_SOURCE = ("the 'Pre-trained models' Google Drive folder linked in the README
               "https://github.com/kenshohara/3D-ResNets-PyTorch "
               "(https://drive.google.com/open?id=1xbYbZ7rpyjftI_KCk6YuL-XrfQDz7Yd4), file r3d101_K_200ep.pth")
 CLIPS_PER_ACTOR, ACTORS = 60, 24
+MELD_ARCHIVE = ("MELD.Raw.tar.gz", "a56b4407d574195cbce470d86f9c9d72fcfea59b0e34502ecd4babee4a5c613e", 10878146150,
+                "https://huggingface.co/datasets/declare-lab/MELD/resolve/main/MELD.Raw.tar.gz")
+MELD_TEST = ("test_sent_emo.csv", "test.tar.gz", "README.txt")   # members of MELD.Raw/ that T6 uses
+MELD_VIDEOS = "output_repeated_splits_test"
+MELD_TEST_ROWS = 2610
 
 
 def digest(path: Path, algorithm: str) -> str:
@@ -127,6 +140,36 @@ def unpack(raw: Path, out: Path) -> None:
                 target.write_bytes(archive.read(member))
 
 
+def unpack_meld(meld: Path) -> None:
+    """MELD.Raw.tar.gz -> the test labels and test.tar.gz -> the test mp4s. Skips files already there."""
+    missing = [m for m in MELD_TEST if not (meld / m).exists()]
+    if missing:
+        with tarfile.open(meld / "raw" / MELD_ARCHIVE[0]) as archive:
+            for member in archive:
+                if member.isfile() and member.name.removeprefix("MELD.Raw/") in missing:
+                    member.name = Path(member.name).name
+                    archive.extract(member, meld, filter="data")
+    (meld / MELD_VIDEOS).mkdir(exist_ok=True)
+    with tarfile.open(meld / "test.tar.gz") as archive:
+        for member in archive:
+            name = Path(member.name).name
+            if member.isfile() and name.endswith(".mp4") and not name.startswith("._"):
+                target = meld / MELD_VIDEOS / name
+                if not (target.exists() and target.stat().st_size == member.size):
+                    member.name = name
+                    archive.extract(member, meld / MELD_VIDEOS, filter="data")
+
+
+def count_meld(meld: Path) -> bool:
+    labels = meld / "test_sent_emo.csv"
+    rows = sum(1 for _ in labels.open(encoding="utf-8")) - 1 if labels.exists() else 0
+    videos = len(list((meld / MELD_VIDEOS).glob("dia*_utt*.mp4")))
+    good = rows == MELD_TEST_ROWS and videos >= rows   # MELD ships a few extra test mp4s with no label row
+    print(f"{'ok' if good else 'FAILED':8} MELD test: {rows} labelled utterances (expected {MELD_TEST_ROWS}), "
+          f"{videos} mp4s")
+    return good
+
+
 def count_clips(out: Path) -> bool:
     ok = True
     for folder, pattern in (("video_speech", "01-01-*.mp4"), ("audio_speech", "03-01-*.wav")):
@@ -154,6 +197,12 @@ def main() -> None:
     if zips_ok and not args.check:
         unpack(ravdess / "raw", ravdess)
     ok &= zips_ok and count_clips(ravdess)
+    meld = data / "MELD"
+    (meld / "raw").mkdir(parents=True, exist_ok=True)
+    meld_ok = fetch(meld / "raw" / MELD_ARCHIVE[0], "sha256", *MELD_ARCHIVE[1:], args.check)
+    if meld_ok and not args.check:
+        unpack_meld(meld)
+    ok &= meld_ok and count_meld(meld)
     print("all inputs verified" if ok else "some inputs are missing or wrong (see FAILED above)")
     sys.exit(0 if ok else 1)
 

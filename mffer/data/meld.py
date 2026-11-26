@@ -2,8 +2,8 @@
 training, tuning or model selection. Everything lives in `<processed>/meld/`; raw files in `<data>/MELD/`
 (scripts/fetch_data.py).
 
+    python -m mffer.data.meld wavs        # first: 16 kHz mono wavs from the mp4s (ffmpeg; librosa here can't read mp4)
     python -m mffer.data.meld index       # clips.csv: MELD test utterances, V2 label schema; skipped.csv
-    python -m mffer.data.meld wavs        # 16 kHz mono wavs from the mp4s (ffmpeg; librosa here can't read mp4)
     python -m mffer.data.meld features    # features.h5 + media.csv, exactly the T0 contract (mffer.data.v2.extract)
 
 Poria et al. (2019), MELD: TV dialogue from *Friends*, licence GPL-3.0. Only `test_sent_emo.csv` and its videos
@@ -77,6 +77,7 @@ def _probe(video: str) -> int:
 def build_index(workers: int) -> tuple[pd.DataFrame, pd.DataFrame]:
     clips = labels_to_clips(pd.read_csv(data_root() / LABELS))
     assert clips.clip_id.is_unique
+    assert (data_root() / WAV_DIR).is_dir(), "run `python -m mffer.data.meld wavs` first (index checks every wav)"
     with Pool(workers) as pool:
         readable = np.array(pool.map(_probe, clips.video, chunksize=16), bool)
     has_wav = clips.wav.map(lambda w: (data_root() / w).exists()).to_numpy()
