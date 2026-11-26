@@ -1,0 +1,8 @@
+# T1.3, model A with training-time augmentation (ADR 0021): per clip the same horizontal flip (p 0.5) and random
+# 200-224 px square crop resized back, on all 10 face frames; MFCC audio unchanged. Otherwise identical to t1_a.
+# The better of t1_a and t1_a_aug on mean val_score is the model of T3a, T3b and T5 (ADR 0028).
+name: t1_a_aug
+dataset: v2
+model:
+  preset: d2
+  augment: true
