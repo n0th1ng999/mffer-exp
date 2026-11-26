@@ -37,7 +37,7 @@ from mffer.data.cremad import VALENCES
 from mffer.data.pipeline import AudioStats, Cremad, fit_stats, label_coverage, make_dataset, valence_class_weights
 from mffer.data.splits import client_rows, rows
 from mffer.metrics import MONITOR, SCORE, compute, predictions_table, score
-from mffer.models import build_model, derive_seed, reseed, spec_from_config
+from mffer.models import applied_loss_weights, build_model, derive_seed, reseed, spec_from_config
 
 # protocol: 4 since 25 Nov 2026 (ADR 0026: monitor val_score, the mean of valence and emotion macro-F1 per corpus;
 # ADR 0023 still sets min_epochs 20, patience 10, max_epochs 150); finished runs of an older protocol are
@@ -221,7 +221,7 @@ def run(run_dir: Path) -> dict:
         meta.update(parameters=model.count_params(), model_bytes=4 * model.count_params(),
                     trainable_parameters=int(sum(np.prod(w.shape) for w in model.trainable_weights)),
                     train_clips=len(train), coverage=coverage,
-                    loss_weights_applied={h: w / coverage[h] for h, w in spec.loss_weights.items()})
+                    loss_weights_applied=applied_loss_weights(spec, coverage))
         if spec.balance_valence:
             meta["valence_class_weights"] = dict(zip(VALENCES, valence_class_weights(data, train), strict=True))
         (run_dir / "meta.json").write_text(json.dumps(meta, indent=1))

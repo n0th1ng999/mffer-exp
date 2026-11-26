@@ -10,7 +10,16 @@ from mffer.config import ROOT, load_paths
 from mffer.data.cremad import VALENCE
 from mffer.data.splits import FRACTIONS, load_split, partition, rows
 from mffer.metrics import predictions_table, score
-from mffer.models import EMBED_DIM, MOCANU_AUDIO, MOCANU_VIDEO, POLARITY, PRESETS, EmotionMetricLoss, build_model
+from mffer.models import (
+    EMBED_DIM,
+    MOCANU_AUDIO,
+    MOCANU_VIDEO,
+    POLARITY,
+    PRESETS,
+    EmotionMetricLoss,
+    applied_loss_weights,
+    build_model,
+)
 
 V2_CLIPS = load_paths().processed / "v2" / "clips.csv"
 needs_v2 = pytest.mark.skipif(not V2_CLIPS.exists(), reason="run `python -m mffer.data.v2 index` first")
@@ -45,6 +54,21 @@ def test_corpus_partition_gives_one_client_per_corpus(clips):
     assert sum(len(c) for c in clients) == len(train)
     with pytest.raises(AssertionError):
         partition(clips, train, 3, "corpus", seed=0)
+
+
+@needs_v2
+def test_ravdess_only_training_rows_get_zero_weight_on_the_unlabelled_heads(clips):
+    """T5 trained on RAVDESS and T3a's RAVDESS client: no perceived labels (coverage 0) -> weight 0, no division."""
+    from mffer.data.pipeline import Cremad, label_coverage
+    data = Cremad(dataset="v2")
+    spec = PRESETS["d2"]
+    ravdess_client = partition(clips, rows(clips, 0, "train", "v2"), 2, "corpus", seed=0)[1]
+    coverage = label_coverage(data, ravdess_client, spec)
+    assert coverage["perceived_emotion"] == coverage["perceived_intensity"] == 0
+    weights = applied_loss_weights(spec, coverage)
+    assert weights["perceived_emotion"] == weights["perceived_intensity"] == 0
+    assert weights["displayed_emotion"] == pytest.approx(spec.loss_weights["displayed_emotion"])
+    build_model(spec, coverage=coverage)   # compiles (raised ZeroDivisionError before)
 
 
 @needs_v2

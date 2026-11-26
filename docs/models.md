@@ -4,7 +4,7 @@
 > (one builder), [ADR 0025](adr/0025-model-b-mocanu-frozen.md) (model B).
 
 Every model comes from [`build_model(spec, coverage)`](../mffer/models.py#L294). A run config names a preset and
-may override any field (`model: {preset: d2, width: 2}`); [`spec_from_config`](../mffer/models.py#L388) turns
+may override any field (`model: {preset: d2, width: 2}`); [`spec_from_config`](../mffer/models.py#L396) turns
 it into a frozen `ModelSpec`. Two configurations differ only by the fields they declare.
 
 ## `ModelSpec` and presets
@@ -85,10 +85,10 @@ margins and mining…); each choice made here is listed in ADR 0025's table.
 
 | Function | What it does |
 |---|---|
-| [`compile_model`](../mffer/models.py#L344) | Adam(1e-4); loss per head (`categorical_crossentropy`, `mse` or `EmotionMetricLoss`); loss weight = configured weight ÷ label coverage; weighted metrics (accuracy and macro-F1 per classification head, MAE per intensity head), so masked clips don't count |
-| [`reset_optimizer`](../mffer/models.py#L360) | Zeroes Adam's step and moments without recompiling (federated clients; recompiling leaked ~70 MB per round) |
-| [`derive_seed`](../mffer/models.py#L372) | The one rule for derived seeds: `SeedSequence(parts)` → 32-bit seed (shuffle per epoch, dropout per epoch, client per round) |
-| [`reseed`](../mffer/models.py#L377) | Sets every dropout layer's generator state from a seed, so a resumed run, or a client in a fresh worker process, gets the same masks as an uninterrupted run |
+| [`applied_loss_weights`](../mffer/models.py#L344), [`compile_model`](../mffer/models.py#L352) | Adam(1e-4); loss per head (`categorical_crossentropy`, `mse` or `EmotionMetricLoss`); loss weight = configured weight ÷ label coverage (0 for a head with no label in the training rows); weighted metrics (accuracy and macro-F1 per classification head, MAE per intensity head), so masked clips don't count |
+| [`reset_optimizer`](../mffer/models.py#L368) | Zeroes Adam's step and moments without recompiling (federated clients; recompiling leaked ~70 MB per round) |
+| [`derive_seed`](../mffer/models.py#L380) | The one rule for derived seeds: `SeedSequence(parts)` → 32-bit seed (shuffle per epoch, dropout per epoch, client per round) |
+| [`reseed`](../mffer/models.py#L385) | Sets every dropout layer's generator state from a seed, so a resumed run, or a client in a fresh worker process, gets the same masks as an uninterrupted run |
 
 Custom layers are registered with `keras.saving.register_keras_serializable`, so `last-NNN.keras`
 checkpoints load without extra code.

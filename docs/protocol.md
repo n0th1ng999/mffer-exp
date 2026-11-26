@@ -66,7 +66,7 @@ All values come from `mffer.train.DEFAULTS`; a config can override them, the T1 
 | Early stopping | patience 10 on `val_score`, never before epoch 20 | `train.should_stop`, [ADR 0023](adr/0023-minimum-epochs-before-early-stop.md) |
 | Monitor | `val_score` (higher is better) | `metrics.SCORE`, `train.ValScore` |
 | Seed | weight-init seed = split id (`--seed` overrides); every other seed derives from it | `models.derive_seed` |
-| Loss weights (A) | 1.0 per classification head, 0.2 per intensity head, divided by the head's label coverage on the training rows | `ModelSpec.loss_weights`, [ADR 0006](adr/0006-masked-heads-coverage.md) |
+| Loss weights (A) | 1.0 per classification head, 0.2 per intensity head, divided by the head's label coverage on the training rows (0 for a head with no label there) | `ModelSpec.loss_weights`, [ADR 0006](adr/0006-masked-heads-coverage.md) |
 | Missing labels | sample weight 0 (perceived labels and age on RAVDESS, tied CREMA-D votes, intensity outside IEO / neutral) | `pipeline.encode_labels` |
 | Device | CPU on macOS, CUDA on Linux/WSL2; recorded; resumed only on the same device | `mffer.device`, [ADR 0015](adr/0015-cuda-allowed-metal-not.md) |
 | Determinism | op determinism on; same commit + data + seed + device + packages = bit-identical run | [ADR 0016](adr/0016-deterministic-ops.md) |

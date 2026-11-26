@@ -341,13 +341,21 @@ def build_model(spec: ModelSpec, coverage: dict[str, float] | None = None) -> ke
     return compile_model(keras.Model(inputs, outputs, name="mffer"), spec, coverage)
 
 
+def applied_loss_weights(spec: ModelSpec, coverage: dict[str, float] | None = None) -> dict[str, float]:
+    """Each head's configured loss weight divided by its label coverage (ADR 0006). A head with no label at all in
+    the training rows (coverage 0: RAVDESS has no perceived labels, so T5 trained on RAVDESS and T3a's RAVDESS
+    client) gets weight 0: its sample weights are all 0, so it adds nothing to the loss either way."""
+    shares = {h: (coverage or {}).get(h, 1.0) for h in spec.loss_weights}
+    return {h: w / shares[h] if shares[h] else 0.0 for h, w in spec.loss_weights.items()}
+
+
 def compile_model(model: keras.Model, spec: ModelSpec, coverage: dict[str, float] | None = None) -> keras.Model:
     """(Re)compile with a fresh Adam. Federated clients call this every round, with their own coverage."""
     model.compile(
         optimizer=keras.optimizers.Adam(1e-4),
         loss={name: EmotionMetricLoss() if HEADS[name][2] == "emotion_metric" else HEADS[name][2]
               for name in spec.heads},
-        loss_weights={h: w / (coverage or {}).get(h, 1.0) for h, w in spec.loss_weights.items()},
+        loss_weights=applied_loss_weights(spec, coverage),
         # weighted, so masked clips (sample weight 0) don't count in the logged metrics either. Macro-F1 per
         # classification head: argmax per clip, accumulated over the epoch; equals metrics.macro_f1 (tested).
         weighted_metrics={name: ["accuracy", keras.metrics.F1Score(average="macro", name="macro_f1")]
