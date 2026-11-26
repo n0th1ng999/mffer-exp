@@ -3,10 +3,10 @@ so the TensorFlow features (mffer.data.v2) and the PyTorch features of model B (
 see exactly the same speech interval and the same faces.
 
 - Speech interval: librosa.effects.trim at 30 dB below the peak, on the 16 kHz signal (RAVDESS files are about
-  half silence, CREMA-D much less: EDA §6). Audio features and video frames are both taken inside it.
+  half silence, CREMA-D much less: notebook §2.6). Audio features and video frames are both taken inside it.
 - Faces: YuNet (OpenCV) on every frame used; the largest face's 5 landmarks are smoothed over time (median of
   5 neighbouring frames), and a similarity transform maps them onto a fixed template, so every face has the same
-  position, size and rotation and little background is left (EDA §8g, kiosk mitigations 1-2). Frames without a
+  position, size and rotation and little background is left (notebook §2.8g, kiosk mitigations 1-2). Frames without a
   detection reuse the nearest detected landmarks; a clip without any detection falls back to a centre crop.
 - Lighting: CLAHE on the L channel of Lab (mitigation 3), so colour is kept for the pretrained video network.
 """

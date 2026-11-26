@@ -7,13 +7,13 @@
 
 ## Context
 
-The RAVDESS EDA (`notebooks/eda_ravdess.ipynb`) showed that a model trained on CREMA-D learns the recording
+The RAVDESS EDA (`notebooks/data_and_experiments.ipynb`, Part 2) showed that a model trained on CREMA-D learns the recording
 set-up as much as the face: the corpus is identifiable from the image border alone, RAVDESS files are about
 half silence (only 4.4 of 10 sampled frames fall inside the speech), and the best CREMA-D model (D2) answers
 "negative" for 98-100% of RAVDESS clips; its Grad-CAM face focus falls from 2.6 on CREMA-D to 1.0-1.2 on
 RAVDESS (§9-10). The kiosk use case (CAPE) has the same problem: every store has its own background and light,
 which cannot be keyed out (green screen) in practice. RAVDESS joins as the second corpus (6 shared emotions,
-calm and surprised dropped, EDA §4f), as both a non-IID client and a second test population.
+calm and surprised dropped, notebook §2.4f), as both a non-IID client and a second test population.
 
 ## Decision
 

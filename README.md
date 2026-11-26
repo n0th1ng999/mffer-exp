@@ -109,8 +109,8 @@ Comparing runs: open `results.html`, or read `val_score` at the best epoch in ea
 | `environment.yml`, `environment-torch.yml` | Conda envs: `mffer` (TensorFlow, training) and `mffer-torch` (pinned PyTorch, model B features) |
 | `scripts/render_results.py` | `results.html`: scores per run, learning curves, confusion matrices |
 | `scripts/smoke_test.py`, `timing_pilot.py`, `lab_stability.py` | Environment check, step timing, CPU-vs-GPU stability lab |
-| `scripts/ravdess_probe.py`, `scripts/eda_ravdess/`, `notebooks/eda_ravdess.ipynb` | RAVDESS EDA behind ADR 0024 (exploration only) |
-| `notebooks/eda.ipynb` | CREMA-D exploratory analysis |
+| `notebooks/data_and_experiments.ipynb` | The one notebook: Part 1 CREMA-D EDA, Part 2 RAVDESS EDA (the non-IID evidence behind ADR 0024), Part 3 the V2 experiments (questions, naming, every test, live run status) |
+| `scripts/ravdess_probe.py` | Zero-shot and Grad-CAM probes of V1 models on RAVDESS (notebook §2.9–§2.10) |
 | `configs/runs/`, `configs/dev/`, `scripts/dev_summary.py` | **Legacy (V1)**, see [docs/legacy.md](docs/legacy.md) |
 | `tests/` | 58 invariant tests (splits, pipeline, metrics, report, FL, determinism, resume, V2) |
 | `runs/` | One directory per run (git-ignored); `runs/_archive/v1-20261125/` holds the archived V1 runs |

@@ -7,8 +7,8 @@ actor splits, and model A's features. Everything lives in `<processed>/v2/`; spl
 
 Labels (same columns as mffer.data.cremad, so the pipeline and metrics are unchanged):
 - RAVDESS emotions neutral, happy, sad, angry, fearful, disgust -> NEU, HAP, SAD, ANG, FEA, DIS; calm and surprised
-  are not used (EDA §4f). Valence by the same mapping as CREMA-D.
-- displayed_intensity: RAVDESS normal -> 2/3, strong -> 1 (EDA §5c); neutral has no intensity (NaN, masked).
+  are not used (notebook §2.4f). Valence by the same mapping as CREMA-D.
+- displayed_intensity: RAVDESS normal -> 2/3, strong -> 1 (notebook §2.5c); neutral has no intensity (NaN, masked).
   displayed_level is "RN"/"RS" (not LO/MD/HI, which mean CREMA-D's IEO levels in the metrics).
 - perceived_emotion / perceived_intensity / age: not available for RAVDESS -> NaN, masked per head (ADR 0006).
 - actor_id: CREMA-D keeps 1001-1091; RAVDESS actor k becomes 2000 + k. `corpus` is "cremad" or "ravdess".

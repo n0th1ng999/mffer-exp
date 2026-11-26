@@ -1,4 +1,4 @@
-"""RAVDESS probes for the EDA (notebooks/eda_ravdess.ipynb, sections 9-10): zero-shot transfer of trained
+"""RAVDESS probes for the EDA (notebooks/data_and_experiments.ipynb, §2.9-§2.10): zero-shot transfer of trained
 CREMA-D models to RAVDESS, and Grad-CAM saliency of their visual encoders. Exploration only: nothing here is
 used by training, and CREMA-D's test actors are never touched (RAVDESS is the test set; saliency on CREMA-D uses
 split 0's validation actors).
@@ -177,7 +177,7 @@ def load_run(run_dir: Path):
     config = yaml.safe_load((run_dir / "config.yaml").read_text())
     spec = spec_from_config(config["model"])
     if spec.text or spec.demographics:
-        sys.exit(f"{run_dir.name}: uses text/demographics, which RAVDESS cannot fill (EDA §7b); use D2, C1 or U1")
+        sys.exit(f"{run_dir.name}: uses text/demographics, which RAVDESS cannot fill (notebook §2.7b); use D2, C1 or U1")
     model = build_model(spec)
     model.load_weights(run_dir / "best.weights.h5")
     return config, spec, model, AudioStats.load(run_dir / "audio_stats.json")
