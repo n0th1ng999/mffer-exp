@@ -57,6 +57,7 @@ flowchart TB
 | Dataset store | CSV, HDF5 (uint8 faces one clip per chunk; float16 features), JSON | Single source of inputs and splits for every run |
 | Centralised trainer | TensorFlow 2.19 / Keras 3 | Train one config on one split; stop on val; test once |
 | Federated simulator | Flower 1.43 (Ray backend), same Keras models | FedAvg / FedProx over N clients, server-side val, test once |
+| Evaluator (T6) | same Keras models, no training | Scores already-trained runs once on a dataset they never saw (MELD) |
 | Run store | files | Everything to trace a number: config, meta, epochs, weights, predictions, test |
 | Reporting | pandas, matplotlib, self-contained HTML | Run status, results page, ledger and LaTeX tables |
 
@@ -176,6 +177,17 @@ on every client; Flower runs clients one at a time in one simulation.
 | [`predictions_table`](../mffer/metrics.py#L32) | One row per clip: metadata (incl. `corpus`), and per head `_true`, `_pred`, `_mask`. For a single-task emotion model (B) it adds valence from the predicted emotion and marks `valence_from_emotion` |
 | [`score`](../mffer/metrics.py#L58) | Protocol 4's `val_score` and its per-corpus parts (see [protocol.md](protocol.md#the-selection-score)) |
 | [`compute`](../mffer/metrics.py#L71) | Test metrics: accuracy and macro-F1 per classification head (overall, by sex, by corpus), MAE per intensity head, `score`, and the IEO intensity-ordering check |
+
+### `mffer.evaluate` (T6)
+
+Entry point: `python -m mffer.evaluate configs/v2/t6_meld.yaml [--name t6_dry]`. No training, tuning or selection on
+the evaluation data ([ADR 0030](adr/0030-t6-zero-shot-on-meld.md)).
+
+| Function | What it does |
+|---|---|
+| [`select`](../mffer/evaluate.py#L40) | Among the config's `candidates`, those with a counted run on every split; returns the one with the highest mean `val_at_best.val_score` (reads validation only) |
+| [`evaluate`](../mffer/evaluate.py#L56) | One source run: its best weights and `audio_stats.json`, predicts every clip of the dataset once, `metrics.compute` plus `valence_vs_sentiment`. Writes `runs/<name>-s<split>-<stamp>/` in the shape of a trained run (`config.yaml` with `source_run`, `evaluation_only: true`; `meta.json` with the selection, costs and `face_share`; `predictions.csv`, `test.json`), so `mffer.report` and `results.html` read it unchanged |
+| [`main`](../mffer/evaluate.py#L99) | `select`, then `evaluate` for each of the chosen config's 3 split runs; prints the per-candidate means and the scores |
 
 ### `mffer.report`
 

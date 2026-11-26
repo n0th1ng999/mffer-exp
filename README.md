@@ -31,7 +31,11 @@ should stay on the kiosk. The repository is at **V2, protocol 4**:
   (queued after `t1_b_aug`):
   - **T3a:** FedAvg, one client per corpus (CREMA-D kiosk, RAVDESS kiosk): the cost of keeping each kiosk's data on it.
   - **T5:** new kiosk: train on one corpus, test on the other's test actors, both directions (centralised).
-  - **T3b:** FedAvg, k = 2, 5, 10 clients of random whole actors from both corpora: near-IID control, run last.
+  - **T3b:** FedAvg, k = 2, 5, 10 clients of random whole actors from both corpora: near-IID control.
+- **T6** ([ADR 0030](docs/adr/0030-t6-zero-shot-on-meld.md)): the best federated model (highest mean validation score among T3a and T3b
+  k = 2, 5, 10) scored **zero-shot on MELD's test split** (TV dialogue from *Friends*: natural speech and faces, a
+  proxy for a real store). MELD is never trained on, tuned on or used for selection. Runs after T3b.
+- **Costs** (parameters, MB per update, rounds, inference ms per clip) are recorded by every run of every test.
 
 Every reported number must be traceable to one run directory produced by this code.
 
@@ -50,7 +54,7 @@ Full machine setup (conda, CUDA/WSL2, data download, feature extraction): **[doc
 ./run t1a          # T1 model A on splits 0, 1, 2   (./run t1a 0 for split 0 only)
 ./run t1b          # T1 model B on splits 0, 1, 2   (done; needs mocanu.h5, see docs/setup.md)
 ./run resume runs/<run-dir>                 # continue an interrupted run
-python -m pytest -q tests                   # 58 invariant tests
+python -m pytest -q tests                   # 61 invariant tests
 ```
 
 `./run` uses the `mffer` conda environment itself (no need to activate it), writes one run directory per split
@@ -62,6 +66,7 @@ python -m mffer.train configs/v2/t1_a_aug.yaml --split 0                 # T1.1,
 python -m mffer.train configs/v2/t1_b_aug.yaml --split 0                 # T1.2, B + aug (needs mocanu-view1..4.h5)
 python -m mffer.federated configs/v2/t3a_fedavg_a.yaml --split 0         # T3a (also t3b_k2_a, t3b_k5_a, t3b_k10_a)
 python -m mffer.train configs/v2/t5_cremad_to_ravdess_a.yaml --split 0   # T5 (also t5_ravdess_to_cremad_a)
+python -m mffer.evaluate configs/v2/t6_meld.yaml                         # T6: picks the model, scores all 3 splits on MELD
 ```
 
 Dev check of the V2 pipeline without touching test: `python -m mffer.train configs/v2/smoke_a.yaml --split 0`
@@ -98,11 +103,13 @@ Comparing runs: open `results.html`, or read `val_score` at the best epoch in ea
 | `mffer/models.py` | One model builder: model A presets (`d2` …) and model B (`mocanu`) |
 | `mffer/train.py` | Centralised training: protocol 4 stopping rule, checkpoints, exact resume, test once; T5's `corpus:` train/test split |
 | `mffer/federated.py` | Flower simulation (T3a, T3b): FedAvg / FedProx, server-side validation, test once |
+| `mffer/evaluate.py` | T6: picks the best candidate on validation only and scores its runs once on a never-seen dataset (MELD) |
+| `mffer/data/meld.py` | T6 data: MELD test split index (V2 label schema), wavs (ffmpeg), features (same T0 contract) |
 | `mffer/metrics.py` | Predictions table, `val_score`, accuracy, macro-F1 (by sex, by corpus), MAE |
 | `mffer/report.py` | Run status (counted / superseded / invalid), ledger and paper tables from run directories |
 | `mffer/baselines.py` | B0 majority-class baseline (V1, CREMA-D only) |
 | `mffer/device.py`, `mffer/config.py` | Device policy (CPU on macOS, CUDA on Linux), paths and run configs |
-| `configs/v2/` | **Current configs:** T1 `t1_a`, `t1_a_aug` (T1.1), `t1_b`, `t1_b_aug` (T1.2); T3a `t3a_fedavg_a`; T3b `t3b_k{2,5,10}_a`; T5 `t5_{cremad_to_ravdess,ravdess_to_cremad}_a`; `smoke_{a,b}` |
+| `configs/v2/` | **Current configs:** T1 `t1_a`, `t1_a_aug` (T1.1), `t1_b`, `t1_b_aug` (T1.2); T3a `t3a_fedavg_a`; T3b `t3b_k{2,5,10}_a`; T5 `t5_{cremad_to_ravdess,ravdess_to_cremad}_a`; T6 `t6_meld`; `smoke_{a,b}` |
 | `configs/paths.yaml` | Dataset and output paths (`../data/...`, `runs/`, `../mffer-worldcist27`) |
 | `splits/v2/` | **Current** frozen V2 splits (CREMA-D actors of `splits/split_*.json` + RAVDESS) |
 | `splits/split_*.json` | V1 CREMA-D splits; still read, because V2 split *i* extends V1 split *i* |
@@ -114,7 +121,7 @@ Comparing runs: open `results.html`, or read `val_score` at the best epoch in ea
 | `notebooks/data_and_experiments.ipynb` | The one notebook: Part 1 CREMA-D EDA, Part 2 RAVDESS EDA (the non-IID evidence behind ADR 0024), Part 3 the V2 experiments (questions, naming, every test, live run status) |
 | `scripts/ravdess_probe.py` | Zero-shot and Grad-CAM probes of V1 models on RAVDESS (notebook §2.9–§2.10) |
 | `configs/runs/`, `configs/dev/`, `scripts/dev_summary.py` | **Legacy (V1)**, see [docs/legacy.md](docs/legacy.md) |
-| `tests/` | 58 invariant tests (splits, pipeline, metrics, report, FL, determinism, resume, V2) |
+| `tests/` | 61 invariant tests (splits, pipeline, metrics, report, FL, determinism, resume, V2, MELD) |
 | `runs/` | One directory per run (git-ignored); `runs/_archive/v1-20261125/` holds the archived V1 runs |
 
 ## Development

@@ -157,7 +157,7 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
       </table>
     </div>
     <p class="caption">Decided 26 Nov 2026 (ADR 0028). Both models also get an augmented variant (ADR 0029): T1.1 is A and A + aug, T1.2 is B and B + aug. A + aug won T1.1 (validation 0.747 vs 0.707, test 0.728 vs 0.693) and is the model of the three tests below.</p>
-    <h3>After T1: model A + aug goes on to three tests (T3a, T5, then T3b)</h3>
+    <h3>After T1: model A + aug goes on to four tests (T3a, T5, T3b, then T6)</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Test</th><th>Setup</th><th>What it shows</th></tr></thead>
@@ -165,10 +165,11 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
           <tr><td>T3a</td><td>FedAvg, one client per corpus (CREMA-D kiosk, RAVDESS kiosk)</td><td>Cost of keeping each kiosk's data on it, against T1</td></tr>
           <tr><td>T3b</td><td>FedAvg, k = 2, 5, 10 clients of random actors from both corpora</td><td>Near-IID control for T3a; cost of more, smaller kiosks</td></tr>
           <tr><td>T5</td><td>Train on one corpus, test on the other, both directions</td><td>Price of having no data from a new kiosk</td></tr>
+          <tr><td>T6</td><td>The best federated model, scored zero-shot on MELD's test split (TV dialogue, never trained or tuned on)</td><td>How far studio training carries to natural, uncontrolled footage: a proxy for a real store</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="caption">ADR 0027. Configs: <code>configs/v2/t3a_*</code>, <code>t3b_k*_*</code>, <code>t5_*</code>, model A only.</p>
+    <p class="caption">ADRs 0027 and 0030. Configs: <code>configs/v2/t3a_*</code>, <code>t3b_k*_*</code>, <code>t5_*</code>, <code>t6_meld</code>, model A only. Costs (size, MB per update, inference time) are recorded for every test.</p>
   </section>
 
   <!-- 2. Code map -->

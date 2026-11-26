@@ -90,6 +90,24 @@ rule to the faces (`augment_faces`, seed = (row, k)) before the video encoder an
 `mocanu-view<k>.h5`; audio is not augmented. About 24 GPU-minutes and ~10 GB each. Details:
 [models.md](models.md#model-b-mocanu-et-al-2023-on-frozen-encoders).
 
+### T6 data: MELD test split (`mffer/data/meld.py`)
+
+Evaluation only ([ADR 0030](adr/0030-t6-zero-shot-on-meld.md)): MELD (Poria et al. 2019, TV dialogue from
+*Friends*, GPL-3.0), `test_sent_emo.csv` and its videos only, never the train or dev splits. Everything goes to
+`processed/meld/`, read by `Cremad(dataset="meld")`.
+
+```bash
+python -m mffer.data.meld index       # clips.csv (V2 label schema) + skipped.csv
+python -m mffer.data.meld wavs        # 16 kHz mono wavs from the mp4s (ffmpeg)
+python -m mffer.data.meld features    # features.h5 + media.csv, the same T0 contract (v2.write_features)
+```
+
+| Function | What it does |
+|---|---|
+| [`labels_to_clips`](../mffer/data/meld.py#L53) | MELD rows → the V2 columns: emotion map (surprise → NaN, masked), valence from the emotion, MELD's `sentiment` kept as its own column; sex for the six main characters (others "Unknown"); actor id 3000 + speaker index; no intensity, perceived labels or age |
+| [`build_index`](../mffer/data/meld.py#L77) | Probes every mp4 (`_probe`); a clip whose video is missing or decodes to no frames goes to `skipped.csv` and is left out, never zero-filled |
+| [`write_wavs`](../mffer/data/meld.py#L98) | ffmpeg → 16 kHz mono wavs in `MELD/wav_test/` (librosa can't read the mp4s here) |
+
 ## Input pipeline (`mffer/data/pipeline.py`)
 
 The only code that reads features during training; shared by the centralised trainer, federated clients and
@@ -103,15 +121,15 @@ the baselines. It guarantees:
 
 | Function | What it does |
 |---|---|
-| [`Cremad`](../mffer/data/pipeline.py#L50) | Despite the name, the reader for either dataset: `Cremad(dataset="v2")` opens `processed/v2/clips.csv` + `features.h5` (`DATASETS`). Holds encoded targets and weights for every clip; MFCC audio in memory; video and `mocanu.h5` read on demand |
-| [`Cremad.read`](../mffer/data/pipeline.py#L85) | Audio (+ video) for given rows. Video is read one clip (one HDF5 chunk) at a time: multi-row selection was ~80× slower |
-| [`Cremad.read_mocanu`](../mffer/data/pipeline.py#L94) | Model B's features for given rows, float16 → float32. With `views` (training with augmentation only), row *i* takes its video features from `mocanu-view<k>.h5` (0 = clean `mocanu.h5`) |
-| [`encode_labels`](../mffer/data/pipeline.py#L108) | One-hot / scalar targets and 0/1 weights per head; `emotion_embedding` (model B's metric loss) reuses the emotion labels |
-| [`label_coverage`](../mffer/data/pipeline.py#L131) | Share of rows with a label, per head; divides the loss weights ([ADR 0006](adr/0006-masked-heads-coverage.md)) |
-| [`AudioStats`](../mffer/data/pipeline.py#L137), [`fit_stats`](../mffer/data/pipeline.py#L167) | Per-coefficient mean/std over real (non-padded) frames, in float64; saved as `audio_stats.json`. `AudioStats.combine` pools client statistics exactly (FL) |
-| [`_inputs`](../mffer/data/pipeline.py#L174) | Builds a batch's inputs: model B → its frozen features; model A → normalised audio with padded frames set back to exactly 0, uint8 video, optional text one-hot and demographics |
-| [`make_dataset`](../mffer/data/pipeline.py#L229) | `tf.data` of `(inputs, targets, sample_weights)`. Training: rows reshuffled every epoch with `derive_seed(seed, epoch)` (a resumed run passes `first_epoch` and shuffles as if uninterrupted). Evaluation: row order. Video cast to float /255 in a parallel `map`; `prefetch(2)` overlaps reading with the GPU step |
-| [`augment`](../mffer/data/pipeline.py#L194), [`valence_class_weights`](../mffer/data/pipeline.py#L160) | Optional training-only options. `augment`: model A's flip/crop on the pixels (`t1_a_aug`); for model B, `make_dataset` instead draws one of `MOCANU_VIEWS + 1` stored views per clip from `derive_seed(seed, epoch, 1)` (`t1_b_aug`, ADR 0029). Validation and test are always clean |
+| [`Cremad`](../mffer/data/pipeline.py#L51) | Despite the name, the reader for either dataset: `Cremad(dataset="v2")` opens `processed/v2/clips.csv` + `features.h5` (`DATASETS`). Holds encoded targets and weights for every clip; MFCC audio in memory; video and `mocanu.h5` read on demand |
+| [`Cremad.read`](../mffer/data/pipeline.py#L86) | Audio (+ video) for given rows. Video is read one clip (one HDF5 chunk) at a time: multi-row selection was ~80× slower |
+| [`Cremad.read_mocanu`](../mffer/data/pipeline.py#L95) | Model B's features for given rows, float16 → float32. With `views` (training with augmentation only), row *i* takes its video features from `mocanu-view<k>.h5` (0 = clean `mocanu.h5`) |
+| [`encode_labels`](../mffer/data/pipeline.py#L109) | One-hot / scalar targets and 0/1 weights per head; `emotion_embedding` (model B's metric loss) reuses the emotion labels |
+| [`label_coverage`](../mffer/data/pipeline.py#L132) | Share of rows with a label, per head; divides the loss weights ([ADR 0006](adr/0006-masked-heads-coverage.md)) |
+| [`AudioStats`](../mffer/data/pipeline.py#L138), [`fit_stats`](../mffer/data/pipeline.py#L168) | Per-coefficient mean/std over real (non-padded) frames, in float64; saved as `audio_stats.json`. `AudioStats.combine` pools client statistics exactly (FL) |
+| [`_inputs`](../mffer/data/pipeline.py#L175) | Builds a batch's inputs: model B → its frozen features; model A → normalised audio with padded frames set back to exactly 0, uint8 video, optional text one-hot and demographics |
+| [`make_dataset`](../mffer/data/pipeline.py#L230) | `tf.data` of `(inputs, targets, sample_weights)`. Training: rows reshuffled every epoch with `derive_seed(seed, epoch)` (a resumed run passes `first_epoch` and shuffles as if uninterrupted). Evaluation: row order. Video cast to float /255 in a parallel `map`; `prefetch(2)` overlaps reading with the GPU step |
+| [`augment`](../mffer/data/pipeline.py#L195), [`valence_class_weights`](../mffer/data/pipeline.py#L161) | Optional training-only options. `augment`: model A's flip/crop on the pixels (`t1_a_aug`); for model B, `make_dataset` instead draws one of `MOCANU_VIEWS + 1` stored views per clip from `derive_seed(seed, epoch, 1)` (`t1_b_aug`, ADR 0029). Validation and test are always clean |
 
 ### One element
 

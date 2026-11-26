@@ -119,10 +119,24 @@ Writes `processed/v2/mocanu.h5` (row order = `v2/clips.csv`). Needs `models/r3d1
 `fetch_data.py`'s step above; ResNet-18 is fetched by torchvision. See
 [models.md § model B](models.md#model-b-mocanu-et-al-2023-on-frozen-encoders).
 
+### MELD (T6 only)
+
+T6 needs MELD's test split ([ADR 0030](adr/0030-t6-zero-shot-on-meld.md)). Source: `MELD.Raw.tar.gz` from the
+authors' lab on Hugging Face (`https://huggingface.co/datasets/declare-lab/MELD/resolve/main/MELD.Raw.tar.gz`;
+the University of Michigan server refuses connections from here), 10,878,146,150 bytes, sha256
+`a56b4407d574195cbce470d86f9c9d72fcfea59b0e34502ecd4babee4a5c613e`, licence GPL-3.0.
+
+*Not scripted yet:* the download and unpack step is being added to `scripts/fetch_data.py` (as on 26 Nov 2026);
+until then, download the archive into `../data/MELD/raw/` and check its sha256. Then build the T6 inputs:
+
+```bash
+python -m mffer.data.meld index && python -m mffer.data.meld wavs && python -m mffer.data.meld features
+```
+
 ## 4. Check
 
 ```bash
-python -m pytest -q tests                                   # 58 tests; V2 data tests skip without processed/v2/clips.csv
+python -m pytest -q tests                                   # 61 tests; V2 data tests skip without processed/v2/clips.csv
 python -m mffer.train configs/v2/smoke_a.yaml --split 0     # 2 epochs, val only: A runs end to end on V2
 python -m mffer.train configs/v2/smoke_b.yaml --split 0     # 3 epochs, val only: B runs end to end
 ```

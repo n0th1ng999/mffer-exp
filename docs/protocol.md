@@ -108,19 +108,27 @@ test and write `val.json` instead.
 | `best.weights.h5`, `last-NNN.keras` | best epoch's weights; the resume point after NNN epochs |
 | `predictions.csv`, `test.json` | test predictions per clip; best epoch, epochs run, val at best, test metrics (overall, by sex, by corpus, `score`) |
 
-## After T1: T3a, T3b, T5 ([ADR 0027](adr/0027-v2-federated-and-new-kiosk-tests.md))
+## After T1: T3a, T3b, T5 ([ADR 0027](adr/0027-v2-federated-and-new-kiosk-tests.md)) and T6 ([ADR 0030](adr/0030-t6-zero-shot-on-meld.md))
 
 Same data, splits and protocol 4 as T1, with model A + aug (preset `d2`, `augment: true`; the T1.1 winner).
-Order, queued after `t1_b_aug`: T3a, T5 (both directions), then T3b (k = 2, 5, 10). T3a keeps per-client audio
+Order, queued after `t1_b_aug`: T3a, T5 (both directions), T3b (k = 2, 5, 10), then T6. T3a keeps per-client audio
 normalisation ([ADR 0008](adr/0008-per-client-normalisation.md)) and T3b keeps the actor-only split, as decided
-on 26 Nov 2026. B's federated variant is not run (ADR 0028). Each federated run records parameters, bytes per update and rounds (costs
-for T6).
+on 26 Nov 2026. B's federated variant is not run (ADR 0028). Every run of every test records its
+costs: parameters, bytes per update and rounds (federated), and inference ms per clip.
 
 | Test | Config | Setup | Compared with | Measures |
 |---|---|---|---|---|
 | **T3a** | `t3a_fedavg_*` | `mffer.federated`, `partition: corpus`: client 1 = CREMA-D's 63 training actors (5,152 clips), client 2 = RAVDESS's 18 (792) | T1, same val/test actors | the cost of keeping each kiosk's data on the kiosk (real non-IID) |
 | **T3b** | `t3b_k{2,5,10}_*` | `partition: actor`: whole actors of both corpora dealt at random within sex (seed = split id). Run last | T3a (k = 2), and across k | non-IID cost (near-IID control); more, smaller kiosks. At k = 10 one split-0 client has no RAVDESS actor |
 | **T5** | `t5_cremad_to_ravdess_*`, `t5_ravdess_to_cremad_*` | `mffer.train` with `corpus: {train: X, test: Y}`: trains and selects on corpus X's actors of the split only, tests on Y's test actors (`train.corpus_rows`) | T1's score on Y | the price of having no data from that kiosk. RAVDESS → CREMA-D selects on 2 val actors and trains on 792 clips: weak and noisy by design |
+| **T6** | `t6_meld` | `mffer.evaluate`: among T3a and T3b k = 2, 5, 10, the config with the highest mean `val_score` over splits 0–2 (validation only); each of its 3 split runs scored once, with its best weights and pooled audio statistics, on all of MELD's test split (2,610 utterances) | the same runs' V2 test scores | transfer from the studio to uncontrolled footage (natural expressions, side angles, noise, several faces): a proxy for a store, not a measurement of one |
+
+**T6 labels (MELD):** neutral, joy, sadness, anger, fear, disgust → NEU, HAP, SAD, ANG, FEA, DIS; surprise has no
+class here, so its emotion and valence are masked. Primary valence comes from the emotion (`cremad.VALENCE`, the
+definition the model was trained on); MELD's own annotated sentiment is reported as a second valence measure
+(`test.valence_vs_sentiment`), on every clip including surprise. No intensity or perceived labels. MELD gives no
+speaker box, so the largest face is taken, which is not always the speaker (`face_share` per clip). Audio sees an
+utterance's first 4 s of speech; the 10 frames span the whole utterance.
 
 In a federated run one round is one local epoch on every client; `epochs.csv` has one row per round and the same
 stopping rule applies to rounds. In T5, `val_score` covers the training corpus only (the validation actors of the
