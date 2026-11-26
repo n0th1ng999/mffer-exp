@@ -3,25 +3,27 @@
 > Last verified against the code: `9c193aa`, 25 Nov 2026. Decision records: [ADR 0005](adr/0005-one-model-builder.md)
 > (one builder), [ADR 0025](adr/0025-model-b-mocanu-frozen.md) (model B).
 
-Every model comes from [`build_model(spec, coverage)`](../mffer/models.py#L293). A run config names a preset and
-may override any field (`model: {preset: d2, width: 2}`); [`spec_from_config`](../mffer/models.py#L387) turns
+Every model comes from [`build_model(spec, coverage)`](../mffer/models.py#L294). A run config names a preset and
+may override any field (`model: {preset: d2, width: 2}`); [`spec_from_config`](../mffer/models.py#L388) turns
 it into a frozen `ModelSpec`. Two configurations differ only by the fields they declare.
 
 ## `ModelSpec` and presets
 
-[`ModelSpec`](../mffer/models.py#L41) fields: `arch` (`mffer` = model A family, `mocanu` = model B), `audio`,
+[`ModelSpec`](../mffer/models.py#L42) fields: `arch` (`mffer` = model A family, `mocanu` = model B), `audio`,
 `video`, `visual` (`simple` | `deep`), `gating`, `text`, `demographics`, the optional encoder flags
 `audio_pool`, `audio_features`, `balance_valence`, `augment`, `width`, `visual_blocks`, and `loss_weights` (its
 keys are the model's heads).
 
 | Preset | Used by | Spec |
 |---|---|---|
-| **`d2`** | **Model A, the T1 winner** (`t1_a`, `t1_a_aug` with `augment: true`, T3a/T3b/T5, `smoke_a`) | audio (MFCC) + deep visual encoder + modality gates; 5 heads |
-| **`mocanu`** | **Model B**, T1 only (`t1_b`, `smoke_b`; not run federated, ADR 0028) | `arch="mocanu"`; heads `displayed_emotion` + `emotion_embedding` |
+| **`d2`** | **Model A, the T1 winner** (`t1_a`; `t1_a_aug` with `augment: true`; T3a/T3b/T5; `smoke_a`) | audio (MFCC) + deep visual encoder + modality gates; 5 heads |
+| **`mocanu`** | **Model B**, T1 only (`t1_b`; `t1_b_aug` with `augment: true`; `smoke_b`; not run federated, ADR 0028) | `arch="mocanu"`; heads `displayed_emotion` + `emotion_embedding` |
 | `m1`, `d1`, `d3`, `d4`, `m3`, `audio_only`, `video_only` | legacy V1 configs only | the V1 design ladder ([legacy.md](legacy.md)) |
 
 The optional encoder flags (masked pooling, balanced valence, log-mel, augmentation, width, visual blocks;
-ADRs 0018–0022) are **off** in both presets. Only `augment` is used, by `t1_a_aug`.
+ADRs 0018–0022) are **off** in both presets. Only `augment` is used, by `t1_a_aug` and `t1_b_aug`: for A it
+changes the pixels on the fly, for B it picks one of 5 stored feature views per clip and epoch
+([ADR 0029](adr/0029-augmentation-as-a-t1-variant-of-both-models.md); [data.md](data.md#model-b-processedv2mocanuh5-scriptsextract_mocanupy)).
 
 ## Model A (preset `d2`)
 
@@ -44,10 +46,10 @@ About 0.30 M parameters. On V2, the perceived heads learn from CREMA-D clips onl
 
 | Function / layer | What it does |
 |---|---|
-| [`audio_encoder`](../mffer/models.py#L142) | Conv1D(64, 5) + BatchNorm → mean over time → Dense 64. Variants: masked mean over real frames (`audio_pool="masked"`), log-mel 2-D encoder ([`logmel_encoder`](../mffer/models.py#L155)) |
-| [`visual_encoder`](../mffer/models.py#L171) | `deep`: per frame (TimeDistributed) 3 conv blocks, the first with stride 2 → global average pool → BiLSTM(64) → Dense 128. `simple` (M1, legacy): one Conv2D + LSTM(32) |
-| [`Gate`](../mffer/models.py#L86) | Multiplies an encoding by a learned scalar in (0, 1) computed from it, so the model can down-weight a modality per clip |
-| [`build_model`](../mffer/models.py#L293) | Inputs per flag → encoders → gates → fusion (concatenation for audio+video; hierarchical two-group fusion once text or demographics are on) → shared trunk Dense 256 + Dropout 0.4 → Dense 128 → one Dense head per `spec.heads` |
+| [`audio_encoder`](../mffer/models.py#L143) | Conv1D(64, 5) + BatchNorm → mean over time → Dense 64. Variants: masked mean over real frames (`audio_pool="masked"`), log-mel 2-D encoder ([`logmel_encoder`](../mffer/models.py#L156)) |
+| [`visual_encoder`](../mffer/models.py#L172) | `deep`: per frame (TimeDistributed) 3 conv blocks, the first with stride 2 → global average pool → BiLSTM(64) → Dense 128. `simple` (M1, legacy): one Conv2D + LSTM(32) |
+| [`Gate`](../mffer/models.py#L87) | Multiplies an encoding by a learned scalar in (0, 1) computed from it, so the model can down-weight a modality per clip |
+| [`build_model`](../mffer/models.py#L294) | Inputs per flag → encoders → gates → fusion (concatenation for audio+video; hierarchical two-group fusion once text or demographics are on) → shared trunk Dense 256 + Dropout 0.4 → Dense 128 → one Dense head per `spec.heads` |
 
 ## Model B (Mocanu et al. 2023 on frozen encoders)
 
@@ -71,10 +73,10 @@ flowchart TB
 
 | Function / layer | What it does |
 |---|---|
-| [`build_mocanu`](../mffer/models.py#L270) | The graph above; `heads=8` for every multi-head self-attention |
-| [`CrossModalFusion`](../mffer/models.py#L198) | Paper Eq. 7–11: correlation `Corr = D_A W D_Vᵀ` (W Xavier-initialised), column-wise softmax weights per modality, tanh skip connection, concatenated |
-| [`EmotionMetricLoss`](../mffer/models.py#L229) | Paper Eq. 14–16: triplet loss on squared distances of L2-normalised embeddings over all valid triplets in the batch. Negatives are split by polarity (`POLARITY`: negative ANG DIS FEA SAD, positive HAP, neutral NEU, i.e. our valence classes): a positive must be closer than a *related* emotion (same polarity, margin α = 0.2), which must be closer than another polarity (margin β = 0.2). Anchors without a related emotion in the batch (HAP, NEU) use the plain triplet term |
-| [`L2Normalize`](../mffer/models.py#L217), [`MeanLastAxis`](../mffer/models.py#L223) | Small helper layers |
+| [`build_mocanu`](../mffer/models.py#L271) | The graph above; `heads=8` for every multi-head self-attention |
+| [`CrossModalFusion`](../mffer/models.py#L199) | Paper Eq. 7–11: correlation `Corr = D_A W D_Vᵀ` (W Xavier-initialised), column-wise softmax weights per modality, tanh skip connection, concatenated |
+| [`EmotionMetricLoss`](../mffer/models.py#L230) | Paper Eq. 14–16: triplet loss on squared distances of L2-normalised embeddings over all valid triplets in the batch. Negatives are split by polarity (`POLARITY`: negative ANG DIS FEA SAD, positive HAP, neutral NEU, i.e. our valence classes): a positive must be closer than a *related* emotion (same polarity, margin α = 0.2), which must be closer than another polarity (margin β = 0.2). Anchors without a related emotion in the batch (HAP, NEU) use the plain triplet term |
+| [`L2Normalize`](../mffer/models.py#L218), [`MeanLastAxis`](../mffer/models.py#L224) | Small helper layers |
 
 The paper leaves several choices open (conv5 size, window placement, channel-attention dimensions, loss
 margins and mining…); each choice made here is listed in ADR 0025's table.
@@ -83,10 +85,10 @@ margins and mining…); each choice made here is listed in ADR 0025's table.
 
 | Function | What it does |
 |---|---|
-| [`compile_model`](../mffer/models.py#L343) | Adam(1e-4); loss per head (`categorical_crossentropy`, `mse` or `EmotionMetricLoss`); loss weight = configured weight ÷ label coverage; weighted metrics (accuracy and macro-F1 per classification head, MAE per intensity head), so masked clips don't count |
-| [`reset_optimizer`](../mffer/models.py#L359) | Zeroes Adam's step and moments without recompiling (federated clients; recompiling leaked ~70 MB per round) |
-| [`derive_seed`](../mffer/models.py#L371) | The one rule for derived seeds: `SeedSequence(parts)` → 32-bit seed (shuffle per epoch, dropout per epoch, client per round) |
-| [`reseed`](../mffer/models.py#L376) | Sets every dropout layer's generator state from a seed, so a resumed run, or a client in a fresh worker process, gets the same masks as an uninterrupted run |
+| [`compile_model`](../mffer/models.py#L344) | Adam(1e-4); loss per head (`categorical_crossentropy`, `mse` or `EmotionMetricLoss`); loss weight = configured weight ÷ label coverage; weighted metrics (accuracy and macro-F1 per classification head, MAE per intensity head), so masked clips don't count |
+| [`reset_optimizer`](../mffer/models.py#L360) | Zeroes Adam's step and moments without recompiling (federated clients; recompiling leaked ~70 MB per round) |
+| [`derive_seed`](../mffer/models.py#L372) | The one rule for derived seeds: `SeedSequence(parts)` → 32-bit seed (shuffle per epoch, dropout per epoch, client per round) |
+| [`reseed`](../mffer/models.py#L377) | Sets every dropout layer's generator state from a seed, so a resumed run, or a client in a fresh worker process, gets the same masks as an uninterrupted run |
 
 Custom layers are registered with `keras.saving.register_keras_serializable`, so `last-NNN.keras`
 checkpoints load without extra code.

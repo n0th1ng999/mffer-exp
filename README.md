@@ -23,8 +23,9 @@ should stay on the kiosk. The repository is at **V2, protocol 4**:
     (1.2 MB per FL update, 3.5 ms per clip); B 12.9 M trained (52 MB per update) plus ~95 M frozen encoder
     parameters per kiosk. `val_score` is the mean of valence and emotion macro-F1, each averaged over CREMA-D and
     RAVDESS ([ADR 0026](docs/adr/0026-protocol-4-selection-score.md)).
-  - **Running now:** `t1_a_aug`, model A with training-time augmentation (ADR 0021). The better of `t1_a` and
-    `t1_a_aug` on mean `val_score` is the model of the tests below.
+  - **Augmented variants** ([ADR 0029](docs/adr/0029-augmentation-as-a-t1-variant-of-both-models.md)): T1.1 = A and
+    A + aug (`t1_a_aug`), T1.2 = B and B + aug (`t1_b_aug`), same flip/crop rule on the faces, audio unchanged.
+    The better of `t1_a` and `t1_a_aug` on mean `val_score` is the model of the tests below (pending).
 - **After T1** ([ADR 0027](docs/adr/0027-v2-federated-and-new-kiosk-tests.md)), model A only, in this order:
   - **T3a:** FedAvg, one client per corpus (CREMA-D kiosk, RAVDESS kiosk): the cost of keeping each kiosk's data on it.
   - **T5:** new kiosk: train on one corpus, test on the other's test actors, both directions (centralised).
@@ -52,10 +53,11 @@ python -m pytest -q tests                   # 58 invariant tests
 
 `./run` uses the `mffer` conda environment itself (no need to activate it), writes one run directory per split
 `runs/<config>-s<split>-<yyyymmdd-hhmm>/`, logs to `runs/_logs/`, and refreshes `results.html` after each run.
-`t1_a_aug`, T3a, T3b and T5 have no `./run` target; run them per split directly:
+The augmented T1 variants, T3a, T3b and T5 have no `./run` target; run them per split directly:
 
 ```bash
-python -m mffer.train configs/v2/t1_a_aug.yaml --split 0                 # T1, model A with augmentation
+python -m mffer.train configs/v2/t1_a_aug.yaml --split 0                 # T1.1, A + aug
+python -m mffer.train configs/v2/t1_b_aug.yaml --split 0                 # T1.2, B + aug (needs mocanu-view1..4.h5)
 python -m mffer.federated configs/v2/t3a_fedavg_a.yaml --split 0         # T3a (also t3b_k2_a, t3b_k5_a, t3b_k10_a)
 python -m mffer.train configs/v2/t5_cremad_to_ravdess_a.yaml --split 0   # T5 (also t5_ravdess_to_cremad_a)
 ```
@@ -98,7 +100,7 @@ Comparing runs: open `results.html`, or read `val_score` at the best epoch in ea
 | `mffer/report.py` | Run status (counted / superseded / invalid), ledger and paper tables from run directories |
 | `mffer/baselines.py` | B0 majority-class baseline (V1, CREMA-D only) |
 | `mffer/device.py`, `mffer/config.py` | Device policy (CPU on macOS, CUDA on Linux), paths and run configs |
-| `configs/v2/` | **Current configs:** T1 `t1_a`, `t1_a_aug`, `t1_b` (done); T3a `t3a_fedavg_a`; T3b `t3b_k{2,5,10}_a`; T5 `t5_{cremad_to_ravdess,ravdess_to_cremad}_a`; `smoke_{a,b}` |
+| `configs/v2/` | **Current configs:** T1 `t1_a`, `t1_a_aug` (T1.1), `t1_b`, `t1_b_aug` (T1.2); T3a `t3a_fedavg_a`; T3b `t3b_k{2,5,10}_a`; T5 `t5_{cremad_to_ravdess,ravdess_to_cremad}_a`; `smoke_{a,b}` |
 | `configs/paths.yaml` | Dataset and output paths (`../data/...`, `runs/`, `../mffer-worldcist27`) |
 | `splits/v2/` | **Current** frozen V2 splits (CREMA-D actors of `splits/split_*.json` + RAVDESS) |
 | `splits/split_*.json` | V1 CREMA-D splits; still read, because V2 split *i* extends V1 split *i* |

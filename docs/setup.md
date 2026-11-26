@@ -112,6 +112,7 @@ python -m mffer.data.v2 features --limit 50     # optional check file features-5
 
 ```bash
 conda run -n mffer-torch python scripts/extract_mocanu.py [--limit 50]
+for k in 1 2 3 4; do conda run -n mffer-torch python scripts/extract_mocanu.py --view $k; done   # only for t1_b_aug
 ```
 
 Writes `processed/v2/mocanu.h5` (row order = `v2/clips.csv`). Needs `models/r3d101_K_200ep.pth` from

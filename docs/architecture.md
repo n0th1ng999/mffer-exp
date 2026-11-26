@@ -162,12 +162,12 @@ on every client; Flower runs clients one at a time in one simulation.
 
 | Function | What it does |
 |---|---|
-| [`run`](../mffer/federated.py#L241) | Per-client audio statistics (`audio_stats_c<k>.json`), pooled exactly for the server; builds the global model with the same initial weights as `mffer.train`; runs the simulation; test once with the best round |
-| [`client_fit`](../mffer/federated.py#L116) | In a worker: the client's rows and statistics, global weights in, dropout and shuffle from `derive_seed(seed, client, round)`, one epoch, weights out with size, metrics and device |
-| [`_client_state`](../mffer/federated.py#L80), [`client_model`](../mffer/federated.py#L99) | Per worker: dataset, config, one compiled model per client (loss weights use the client's own coverage), optimiser reset every round |
-| [`ProxModel`](../mffer/federated.py#L64) | FedProx: adds (μ/2)‖w − w_global‖² to the training loss only |
-| [`make_strategy`](../mffer/federated.py#L201) | FedAvg that fails the run if any client fails or used another device, aggregates in client order (deterministic float sums), and calls `RoundLog` instead of Flower's evaluation |
-| [`RoundLog`](../mffer/federated.py#L161) | Server-side counterpart of `EpochCheckpoint`: global model on val, `val_score`, `epochs.csv` row, best and resume weights, `should_stop` |
+| [`run`](../mffer/federated.py#L242) | Per-client audio statistics (`audio_stats_c<k>.json`), pooled exactly for the server; builds the global model with the same initial weights as `mffer.train`; runs the simulation; test once with the best round |
+| [`client_fit`](../mffer/federated.py#L117) | In a worker: the client's rows and statistics, global weights in, dropout and shuffle from `derive_seed(seed, client, round)`, one epoch, weights out with size, metrics and device |
+| [`_client_state`](../mffer/federated.py#L81), [`client_model`](../mffer/federated.py#L100) | Per worker: dataset, config, one compiled model per client (loss weights use the client's own coverage), optimiser reset every round |
+| [`ProxModel`](../mffer/federated.py#L65) | FedProx: adds (μ/2)‖w − w_global‖² to the training loss only |
+| [`make_strategy`](../mffer/federated.py#L202) | FedAvg that fails the run if any client fails or used another device, aggregates in client order (deterministic float sums), and calls `RoundLog` instead of Flower's evaluation |
+| [`RoundLog`](../mffer/federated.py#L162) | Server-side counterpart of `EpochCheckpoint`: global model on val, `val_score`, `epochs.csv` row, best and resume weights, `should_stop` |
 
 ### `mffer.metrics`
 
@@ -181,8 +181,8 @@ on every client; Flower runs clients one at a time in one simulation.
 
 | Function | What it does |
 |---|---|
-| [`load_runs`](../mffer/report.py#L79) | One row per run directory with its status (counted / superseded / incomplete / dev / invalid…, see [protocol.md](protocol.md#which-runs-count)) and flattened test metrics. Also used by `scripts/render_results.py` |
-| [`results_table`](../mffer/report.py#L174), [`sex_table`](../mffer/report.py#L202), [`ledger`](../mffer/report.py#L215), [`curves_figure`](../mffer/report.py#L237) | Paper outputs in `../mffer-worldcist27` |
+| [`load_runs`](../mffer/report.py#L82) | One row per run directory with its status (counted / superseded / incomplete / dev / invalid…, see [protocol.md](protocol.md#which-runs-count)) and flattened test metrics. Also used by `scripts/render_results.py` |
+| [`results_table`](../mffer/report.py#L177), [`sex_table`](../mffer/report.py#L205), [`ledger`](../mffer/report.py#L218), [`curves_figure`](../mffer/report.py#L240) | Paper outputs in `../mffer-worldcist27` |
 
 **Current limitation:** `EXPERIMENTS` / `TABLES` only know the legacy V1 experiment IDs (B0, U1 … L1). T1 runs
 (`t1_a`, `t1_b`) are loaded and get a status, but show as experiment `?` in the ledger and enter no LaTeX table

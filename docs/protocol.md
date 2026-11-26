@@ -19,9 +19,22 @@ over the splits; test is reported but does not pick the winner ([ADR 0026](adr/0
 | Inference | 3.5 ms per clip | 6–9 ms per clip before the encoders |
 
 B leads on validation, mostly on RAVDESS (2 validation actors per split), and the lead shrinks to 0.014 on test.
-For kiosks, size, communication and inference time weigh more, so the author chose A. ADR 0026's rule still selects
-**within** A: `t1_a` vs `t1_a_aug` (`augment: true`, ADR 0021: per-clip flip and 200–224 px crop of the face
-frames; MFCC unchanged). The higher mean `val_score` is the model of T3a, T3b and T5.
+For kiosks, size, communication and inference time weigh more, so the author chose A.
+
+### Augmented variants ([ADR 0029](adr/0029-augmentation-as-a-t1-variant-of-both-models.md))
+
+Augmentation is a variant of **both** models, so the A-vs-B comparison stays fair: **T1.1** = `t1_a` and `t1_a_aug`,
+**T1.2** = `t1_b` and `t1_b_aug`, all on splits 0–2 under protocol 4 and reported next to each other. The rule is
+model A's video augmentation (ADR 0021): per clip, one horizontal flip (p 0.5) and one random 200–224 px square crop
+resized to 224, the same for every frame. Audio is never augmented. Validation and test always use clean inputs.
+
+| | How it is applied |
+|---|---|
+| A + aug | on the pixels, fresh for every clip and epoch (`pipeline.augment`) |
+| B + aug | B never sees pixels while training (frozen encoders), so the encoders are run again on 4 augmented views of each clip, stored as `mocanu-view<k>.h5`; each epoch each clip takes one of the 5 views (clean + 4). Weaker than A's, and reported as such |
+
+ADR 0026's rule (highest mean `val_score`) picks **within** A: `t1_a` vs `t1_a_aug` decides the model of T3a,
+T3b and T5 (pending).
 
 | | Model A (`t1_a`) | Model B (`t1_b`) |
 |---|---|---|
