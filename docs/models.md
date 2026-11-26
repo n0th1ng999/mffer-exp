@@ -16,12 +16,12 @@ keys are the model's heads).
 
 | Preset | Used by | Spec |
 |---|---|---|
-| **`d2`** | **T1 model A** (`t1_a`, `smoke_a`) | audio (MFCC) + deep visual encoder + modality gates; 5 heads |
-| **`mocanu`** | **T1 model B** (`t1_b`, `smoke_b`) | `arch="mocanu"`; heads `displayed_emotion` + `emotion_embedding` |
+| **`d2`** | **Model A, the T1 winner** (`t1_a`, `t1_a_aug` with `augment: true`, T3a/T3b/T5, `smoke_a`) | audio (MFCC) + deep visual encoder + modality gates; 5 heads |
+| **`mocanu`** | **Model B**, T1 only (`t1_b`, `smoke_b`; not run federated, ADR 0028) | `arch="mocanu"`; heads `displayed_emotion` + `emotion_embedding` |
 | `m1`, `d1`, `d3`, `d4`, `m3`, `audio_only`, `video_only` | legacy V1 configs only | the V1 design ladder ([legacy.md](legacy.md)) |
 
 The optional encoder flags (masked pooling, balanced valence, log-mel, augmentation, width, visual blocks;
-ADRs 0018–0022) are **off** in both T1 presets.
+ADRs 0018–0022) are **off** in both presets. Only `augment` is used, by `t1_a_aug`.
 
 ## Model A (preset `d2`)
 

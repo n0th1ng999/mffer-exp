@@ -9,6 +9,20 @@ model B (Mocanu et al. 2023 on frozen encoders, config `t1_b`), centralised, on 
 RAVDESS), three actor splits each. The winner is the model with the higher mean **validation** `val_score`
 over the splits; test is reported but does not pick the winner ([ADR 0026](adr/0026-protocol-4-selection-score.md)).
 
+**Decided 26 Nov 2026 ([ADR 0028](adr/0028-t1-winner-model-a.md), amending 0026's winner rule): model A.**
+
+| Mean over splits 0, 1, 2 | Model A | Model B |
+|---|---|---|
+| `val_score` (per split) | **0.707** (0.717 / 0.678 / 0.726) | **0.752** (0.731 / 0.761 / 0.765) |
+| test score | 0.693 | 0.707 |
+| Size per FL update | 1.2 MB | 52 MB, plus ~95 M frozen encoder parameters per kiosk |
+| Inference | 3.5 ms per clip | 6–9 ms per clip before the encoders |
+
+B leads on validation, mostly on RAVDESS (2 validation actors per split), and the lead shrinks to 0.014 on test.
+For kiosks, size, communication and inference time weigh more, so the author chose A. ADR 0026's rule still selects
+**within** A: `t1_a` vs `t1_a_aug` (`augment: true`, ADR 0021: per-clip flip and 200–224 px crop of the face
+frames; MFCC unchanged). The higher mean `val_score` is the model of T3a, T3b and T5.
+
 | | Model A (`t1_a`) | Model B (`t1_b`) |
 |---|---|---|
 | Preset | `d2` | `mocanu` |
@@ -77,8 +91,8 @@ test and write `val.json` instead.
 
 ## After T1: T3a, T3b, T5 ([ADR 0027](adr/0027-v2-federated-and-new-kiosk-tests.md))
 
-Same data, splits and protocol 4 as T1, with the T1 winner's preset. Configs exist for both models (`_a`, `_b`); the
-loser's are deleted once T1 is decided. Each federated run records parameters, bytes per update and rounds (costs
+Same data, splits and protocol 4 as T1, with model A (preset `d2`, with or without augmentation as decided by
+`t1_a` vs `t1_a_aug`). Order: T3a, T5, then T3b. B's federated variant is not run (ADR 0028). Each federated run records parameters, bytes per update and rounds (costs
 for T6).
 
 | Test | Config | Setup | Compared with | Measures |

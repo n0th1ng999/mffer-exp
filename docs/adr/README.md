@@ -32,11 +32,11 @@ Rules:
 | [0018](0018-masked-audio-pooling.md) | Pool audio over real frames only | Proposed, 24 Nov 2026; not adopted: flag off in V2 / T1 |
 | [0019](0019-balanced-valence-loss.md) | Inverse-frequency valence loss weights, training only | Proposed, 24 Nov 2026; not adopted: flag off in V2 / T1 |
 | [0020](0020-logmel-audio.md) | Log-mel audio features with a 2-D conv encoder | Proposed, 24 Nov 2026; not adopted: flag off in V2 / T1 |
-| [0021](0021-deterministic-augmentation.md) | Deterministic training-time augmentation | Proposed, 24 Nov 2026; not adopted: flag off in V2 / T1 |
+| [0021](0021-deterministic-augmentation.md) | Deterministic training-time augmentation | Proposed, 24 Nov 2026; tested in V2 by `t1_a_aug` (ADR 0028) |
 | [0022](0022-model-capacity.md) | Model capacity (width, visual blocks) chosen on validation | Proposed, 24 Nov 2026; not adopted: flag off in V2 / T1 |
 | [0023](0023-minimum-epochs-before-early-stop.md) | Protocol 3: no early stop before 20 epochs (or rounds), patience 10, budget 150 | Accepted, 24 Nov 2026; stopping rule in force, monitor replaced by 0026 |
 | [0024](0024-v2-data-contract.md) | V2 data contract: CREMA-D + RAVDESS, aligned faces, audio and frames inside the speech | Accepted, 25 Nov 2026 |
 | [0025](0025-model-b-mocanu-frozen.md) | Model B: Mocanu et al. (2023) on frozen pretrained encoders | Accepted, 25 Nov 2026 |
-| [0026](0026-protocol-4-selection-score.md) | Protocol 4: select on the mean of valence and emotion macro-F1 per corpus | Accepted, 25 Nov 2026 |
+| [0026](0026-protocol-4-selection-score.md) | Protocol 4: select on the mean of valence and emotion macro-F1 per corpus | Accepted, 25 Nov 2026; winner rule amended by 0028 |
 | [0027](0027-v2-federated-and-new-kiosk-tests.md) | V2 tests after T1: FedAvg per corpus (T3a), random actor clients (T3b), new kiosk (T5) | Accepted, 25 Nov 2026 |
 | [0028](0028-t1-winner-model-a.md) | T1 winner: model A, chosen for size and inference time over B's validation lead | Accepted, 26 Nov 2026 |

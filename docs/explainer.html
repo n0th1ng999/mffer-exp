@@ -88,7 +88,7 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
   <header>
     <div class="eyebrow">mffer-exp · V2 · protocol 4 · verified at commit 9c193aa, 25 Nov 2026</div>
     <h1>Which emotion model goes to the kiosk?</h1>
-    <p class="lede">The T1 experiment pits our multi-task CNN against a published attention model on two corpora, picks a winner on validation only, and hands it to federated learning. This page shows the design, the code that runs it, and both models.</p>
+    <p class="lede">The T1 experiment pits our multi-task CNN against a published attention model on two corpora, and hands the winner to federated learning. Model A won (ADR 0028): B scored higher on validation, but A is about 40 times smaller and faster on a kiosk. This page shows the design, the code that runs it, and both models.</p>
   </header>
 
   <!-- 1. T1 design -->
@@ -122,8 +122,8 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
         <path class="arrow" d="M380,125 C405,125 405,75 428,75"/>
         <path class="arrow" d="M380,155 C405,155 405,205 428,205"/>
         <rect class="box" x="680" y="95" width="200" height="90" rx="8"/>
-        <text x="695" y="122">val_score, 3 splits</text>
-        <text class="small" x="695" y="142">higher mean wins</text>
+        <text x="695" y="122">Winner: model A</text>
+        <text class="small" x="695" y="142">val 0.707 vs 0.752; size</text>
         <text class="small" x="695" y="160">→ T3a, T3b, T5</text>
         <text class="mono" x="695" y="177">mffer.federated</text>
         <path class="arrow" d="M630,75 C655,75 655,125 678,125"/>
@@ -145,7 +145,19 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
       </table>
     </div>
     <p class="caption">Three frozen splits in <code>splits/v2/split_{0,1,2}.json</code>; no actor appears in two parts.</p>
-    <h3>After T1: the winner goes on to three tests</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mean over 3 splits</th><th>Model A</th><th>Model B</th></tr></thead>
+        <tbody>
+          <tr><td>Validation score</td><td class="num">0.707</td><td class="num">0.752</td></tr>
+          <tr><td>Test score</td><td class="num">0.693</td><td class="num">0.707</td></tr>
+          <tr><td>Size per FL update</td><td class="num">1.2 MB</td><td class="num">52 MB + 95 M frozen params</td></tr>
+          <tr><td>Inference per clip</td><td class="num">3.5 ms</td><td class="num">6–9 ms + encoders</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Decided 26 Nov 2026 (ADR 0028). Running now: <code>t1_a_aug</code>, model A with augmentation; the better A on validation goes on.</p>
+    <h3>After T1: model A goes on to three tests (T3a, T5, then T3b)</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Test</th><th>Setup</th><th>What it shows</th></tr></thead>
@@ -156,7 +168,7 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
         </tbody>
       </table>
     </div>
-    <p class="caption">ADR 0027. Configs: <code>configs/v2/t3a_*</code>, <code>t3b_k*_*</code>, <code>t5_*</code>, in both model variants until T1 decides.</p>
+    <p class="caption">ADR 0027. Configs: <code>configs/v2/t3a_*</code>, <code>t3b_k*_*</code>, <code>t5_*</code>, model A only.</p>
   </section>
 
   <!-- 2. Code map -->

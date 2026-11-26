@@ -107,7 +107,7 @@ the baselines. It guarantees:
 | [`AudioStats`](../mffer/data/pipeline.py#L127), [`fit_stats`](../mffer/data/pipeline.py#L157) | Per-coefficient mean/std over real (non-padded) frames, in float64; saved as `audio_stats.json`. `AudioStats.combine` pools client statistics exactly (FL) |
 | [`_inputs`](../mffer/data/pipeline.py#L164) | Builds a batch's inputs: model B → its frozen features; model A → normalised audio with padded frames set back to exactly 0, uint8 video, optional text one-hot and demographics |
 | [`make_dataset`](../mffer/data/pipeline.py#L219) | `tf.data` of `(inputs, targets, sample_weights)`. Training: rows reshuffled every epoch with `derive_seed(seed, epoch)` (a resumed run passes `first_epoch` and shuffles as if uninterrupted). Evaluation: row order. Video cast to float /255 in a parallel `map`; `prefetch(2)` overlaps reading with the GPU step |
-| [`augment`](../mffer/data/pipeline.py#L184), [`valence_class_weights`](../mffer/data/pipeline.py#L150) | Optional training-only options (flags off in both T1 presets; ADRs 0019, 0021) |
+| [`augment`](../mffer/data/pipeline.py#L184), [`valence_class_weights`](../mffer/data/pipeline.py#L150) | Optional training-only options (`augment` used by `t1_a_aug` only; ADRs 0019, 0021) |
 
 ### One element
 
