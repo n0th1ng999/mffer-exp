@@ -72,7 +72,7 @@ python -m mffer.evaluate configs/v2/t6_meld.yaml                         # T6: p
 Dev check of the V2 pipeline without touching test: `python -m mffer.train configs/v2/smoke_a.yaml --split 0`
 (or `smoke_b.yaml`): 2–3 epochs, validation only.
 
-Comparing runs: open `results.html`, or read `val_score` at the best epoch in each run's `test.json`
+Comparing runs: read `docs/results.md` (final tables), open `results.html`, or read `val_score` at the best epoch in each run's `test.json`
 (`val_at_best`). The paper tables of `python -m mffer.report` do not cover T1 yet (see
 [docs/architecture.md § report](docs/architecture.md#mfferreport)).
 
@@ -82,6 +82,7 @@ Comparing runs: open `results.html`, or read `val_score` at the best epoch in ea
 |---|---|
 | [docs/setup.md](docs/setup.md) | New machine: environments, CUDA/WSL2, datasets, V2 features, model B features, determinism |
 | [docs/protocol.md](docs/protocol.md) | T1: question, splits, selection score, stopping rule, test-once, what a run records, which runs count |
+| [docs/results.md](docs/results.md) | Final V2 results (all runs finished 27 Nov 2026): scores per test, per corpus and head, and costs, mean ± sd over splits 0–2 |
 | [docs/data.md](docs/data.md) | Labels, the V2 index, media preprocessing, features, splits, the input pipeline (function level) |
 | [docs/models.md](docs/models.md) | Model A presets and layers, model B (Mocanu) layers and loss, compilation, seeds (function level) |
 | [docs/architecture.md](docs/architecture.md) | C4 diagrams and function-level tour of train, federated, metrics, report, device |
@@ -117,6 +118,7 @@ Comparing runs: open `results.html`, or read `val_score` at the best epoch in ea
 | `scripts/fetch_data.py` | Downloads and hash-checks RAVDESS (Zenodo) and the pretrained models; `--check` verifies only |
 | `environment.yml`, `environment-torch.yml` | Conda envs: `mffer` (TensorFlow, training) and `mffer-torch` (pinned PyTorch, model B features) |
 | `scripts/render_results.py` | `results.html`: scores per run, learning curves, confusion matrices |
+| `scripts/results_summary.py` | `docs/results.md`: the final tables as text (in git; `results.html` is not) |
 | `scripts/smoke_test.py`, `timing_pilot.py`, `lab_stability.py` | Environment check, step timing, CPU-vs-GPU stability lab |
 | `notebooks/data_and_experiments.ipynb` | The one notebook: Part 1 CREMA-D EDA, Part 2 RAVDESS EDA (the non-IID evidence behind ADR 0024), Part 3 the V2 experiments (questions, naming, every test, live run status) |
 | `scripts/ravdess_probe.py` | Zero-shot and Grad-CAM probes of V1 models on RAVDESS (notebook §2.9–§2.10) |
