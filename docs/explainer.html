@@ -150,13 +150,13 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
         <thead><tr><th>Mean over 3 splits</th><th>Model A</th><th>Model B</th></tr></thead>
         <tbody>
           <tr><td>Validation score</td><td class="num">0.707</td><td class="num">0.752</td></tr>
-          <tr><td>Test score</td><td class="num">0.693</td><td class="num">0.707</td></tr>
+          <tr><td>Test score</td><td class="num">0.694</td><td class="num">0.707</td></tr>
           <tr><td>Size per FL update</td><td class="num">1.2 MB</td><td class="num">52 MB + 95 M frozen params</td></tr>
           <tr><td>Inference per clip</td><td class="num">3.5 ms</td><td class="num">6–9 ms + encoders</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="caption">Decided 26 Nov 2026 (ADR 0028). Both models also get an augmented variant (ADR 0029): T1.1 is A and A + aug, T1.2 is B and B + aug. A + aug won T1.1 (validation 0.747 vs 0.707, test 0.728 vs 0.693) and is the model of the three tests below.</p>
+    <p class="caption">Decided 26 Nov 2026 (ADR 0028). Both models also get an augmented variant (ADR 0029): T1.1 is A and A + aug, T1.2 is B and B + aug. A + aug won T1.1 (validation 0.747 vs 0.707, test 0.728 vs 0.694) and is the model of the three tests below.</p>
     <h3>After T1: model A + aug goes on to four tests (T3a, T5, T3b, then T6)</h3>
     <div class="table-wrap">
       <table>
@@ -169,7 +169,7 @@ svg .tb { fill: var(--accent-2); font-weight: 600; }
         </tbody>
       </table>
     </div>
-    <p class="caption">ADRs 0027 and 0030. Configs: <code>configs/v2/t3a_*</code>, <code>t3b_k*_*</code>, <code>t5_*</code>, <code>t6_meld</code>, model A only. Costs (size, MB per update, inference time) are recorded for every test.</p>
+    <p class="caption">ADRs 0027 and 0030. Configs: <code>configs/v2/t3a_*</code>, <code>t3b_k*_*</code>, <code>t5_*</code>, <code>t6_meld</code>, model A only. Costs (size, MB per update, inference time) are recorded for every test. All 33 runs finished on 27 Nov 2026; T6 chose T3b with k = 2. Final tables: <code>docs/results.md</code>.</p>
   </section>
 
   <!-- 2. Code map -->

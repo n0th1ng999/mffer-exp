@@ -10,11 +10,12 @@ RAVDESS), three actor splits each. The winner is the model with the higher mean 
 over the splits; test is reported but does not pick the winner ([ADR 0026](adr/0026-protocol-4-selection-score.md)).
 
 **Decided 26 Nov 2026 ([ADR 0028](adr/0028-t1-winner-model-a.md), amending 0026's winner rule): model A.**
+Final numbers of every test, with standard deviations: [results.md](results.md).
 
 | Mean over splits 0, 1, 2 | Model A | Model B |
 |---|---|---|
 | `val_score` (per split) | **0.707** (0.717 / 0.678 / 0.726) | **0.752** (0.731 / 0.761 / 0.765) |
-| test score | 0.693 | 0.707 |
+| test score | 0.694 | 0.707 |
 | Size per FL update | 1.2 MB | 52 MB, plus ~95 M frozen encoder parameters per kiosk |
 | Inference | 3.5 ms per clip | 6–9 ms per clip before the encoders |
 
@@ -38,7 +39,7 @@ ADR 0026's rule (highest mean `val_score`) picks **within** A. **Result: A + aug
 | Mean over splits 0, 1, 2 | `t1_a` | `t1_a_aug` |
 |---|---|---|
 | `val_score` | 0.707 | **0.747** |
-| test score | 0.693 | 0.728 |
+| test score | 0.694 | 0.728 |
 
 So T3a, T5 and T3b use model A with `augment: true` (their configs set it).
 
@@ -111,7 +112,8 @@ test and write `val.json` instead.
 ## After T1: T3a, T3b, T5 ([ADR 0027](adr/0027-v2-federated-and-new-kiosk-tests.md)) and T6 ([ADR 0030](adr/0030-t6-zero-shot-on-meld.md))
 
 Same data, splits and protocol 4 as T1, with model A + aug (preset `d2`, `augment: true`; the T1.1 winner).
-Order, queued after `t1_b_aug`: T3a, T5 (both directions), T3b (k = 2, 5, 10), then T6. T3a keeps per-client audio
+Run in the order T3a, T5 (both directions), T3b (k = 2, 5, 10), then T6; all finished on 27 Nov 2026
+(results: [results.md](results.md)). T6 chose **T3b k = 2** (`t3b_k2_a`, mean val score 0.719). T3a keeps per-client audio
 normalisation ([ADR 0008](adr/0008-per-client-normalisation.md)) and T3b keeps the actor-only split, as decided
 on 26 Nov 2026. B's federated variant is not run (ADR 0028). Every run of every test records its
 costs: parameters, bytes per update and rounds (federated), and inference ms per clip.
@@ -119,7 +121,7 @@ costs: parameters, bytes per update and rounds (federated), and inference ms per
 | Test | Config | Setup | Compared with | Measures |
 |---|---|---|---|---|
 | **T3a** | `t3a_fedavg_*` | `mffer.federated`, `partition: corpus`: client 1 = CREMA-D's 63 training actors (5,152 clips), client 2 = RAVDESS's 18 (792) | T1, same val/test actors | the cost of keeping each kiosk's data on the kiosk (real non-IID) |
-| **T3b** | `t3b_k{2,5,10}_*` | `partition: actor`: whole actors of both corpora dealt at random within sex (seed = split id). Run last | T3a (k = 2), and across k | non-IID cost (near-IID control); more, smaller kiosks. At k = 10 one split-0 client has no RAVDESS actor |
+| **T3b** | `t3b_k{2,5,10}_*` | `partition: actor`: whole actors of both corpora dealt at random within sex (seed = split id) | T3a (k = 2), and across k | non-IID cost (near-IID control); more, smaller kiosks. At k = 10 one split-0 client has no RAVDESS actor |
 | **T5** | `t5_cremad_to_ravdess_*`, `t5_ravdess_to_cremad_*` | `mffer.train` with `corpus: {train: X, test: Y}`: trains and selects on corpus X's actors of the split only, tests on Y's test actors (`train.corpus_rows`) | T1's score on Y | the price of having no data from that kiosk. RAVDESS → CREMA-D selects on 2 val actors and trains on 792 clips: weak and noisy by design |
 | **T6** | `t6_meld` | `mffer.evaluate`: among T3a and T3b k = 2, 5, 10, the config with the highest mean `val_score` over splits 0–2 (validation only); each of its 3 split runs scored once, with its best weights and pooled audio statistics, on all of MELD's test split (2,610 utterances) | the same runs' V2 test scores | transfer from the studio to uncontrolled footage (natural expressions, side angles, noise, several faces): a proxy for a store, not a measurement of one |
 
