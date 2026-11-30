@@ -1,0 +1,35 @@
+{
+ "split": 1,
+ "seed": 1,
+ "source_run": "t5_ravdess_to_cremad_a-s1-20261126-2116",
+ "source_git": "213adeb",
+ "federated_run": "t3a_fedavg_a-s1-20261126-1729",
+ "client": 1,
+ "evaluation_only": true,
+ "git": "b145564",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "parameters": 302803,
+ "model_bytes": 1211212,
+ "train_clips": 792,
+ "coverage": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 0.0,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 0.9090909361839294,
+  "perceived_intensity": 0.0
+ },
+ "loss_weights_applied": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 0.0,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 0.21999999344348928,
+  "perceived_intensity": 0.0
+ },
+ "started": "2026-11-30T21:28:03.916258",
+ "finished": "2026-11-30T21:28:09.354558"
+}

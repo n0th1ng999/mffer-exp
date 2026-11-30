@@ -22,6 +22,8 @@ round; **test** is the same on the test actors, scored once with the selected we
 | T3b | `t3b_k10_a` | FedAvg, 10 kiosks of random actors | 3 | 0.565 ± 0.084 | **0.544 ± 0.073** |
 | T5 | `t5_cremad_to_ravdess_a` | new kiosk: trained on CREMA-D, tested on RAVDESS | 3 | 0.770 ± 0.032 | **0.464 ± 0.141** |
 | T5 | `t5_ravdess_to_cremad_a` | new kiosk: trained on RAVDESS, tested on CREMA-D | 3 | 0.622 ± 0.067 | **0.187 ± 0.017** |
+| Local | `local_cremad_a` | T5's CREMA-D model, tested on CREMA-D (T3a's CREMA-D client alone) | 3 | 0.770 ± 0.032 | **0.704 ± 0.027** |
+| Local | `local_ravdess_a` | T5's RAVDESS model, tested on RAVDESS (T3a's RAVDESS client alone) | 3 | 0.622 ± 0.067 | **0.567 ± 0.020** |
 | T6 | `t6_meld` | best federated model, zero-shot on MELD (test only) | 3 | – | **0.104 ± 0.003** |
 
 ## Test macro-F1 per corpus and head
@@ -38,6 +40,8 @@ round; **test** is the same on the test actors, scored once with the selected we
 | T3b | `t3b_k10_a` | 0.613 ± 0.086 | 0.561 ± 0.092 | 0.526 ± 0.057 | 0.475 ± 0.072 | – | – |
 | T5 | `t5_cremad_to_ravdess_a` | – | 0.491 ± 0.159 | – | 0.437 ± 0.123 | – | – |
 | T5 | `t5_ravdess_to_cremad_a` | 0.271 ± 0.000 | – | 0.104 ± 0.035 | – | – | – |
+| Local | `local_cremad_a` | 0.759 ± 0.028 | – | 0.649 ± 0.027 | – | – | – |
+| Local | `local_ravdess_a` | – | 0.626 ± 0.004 | – | 0.509 ± 0.037 | – | – |
 | T6 | `t6_meld` | – | – | – | – | 0.151 ± 0.002 | 0.057 ± 0.006 |
 
 T6, valence against MELD's annotated sentiment on all 2,610 clips (including surprise): 0.163 ± 0.002.
@@ -58,6 +62,8 @@ with the studio class shares 0.126 and 0.268.
 | T3b | `t3b_k10_a` | 302,803 | 1.2 | 2.9 ± 0.1 | 95 ± 30 | 85 ± 30 | 24.2 | 2059 ± 732 |
 | T5 | `t5_cremad_to_ravdess_a` | 302,803 | 1.2 | 7.5 ± 0.1 | 41 ± 12 | 31 ± 12 | – | – |
 | T5 | `t5_ravdess_to_cremad_a` | 302,803 | 1.2 | 2.9 ± 0.1 | 38 ± 7 | 28 ± 7 | – | – |
+| Local | `local_cremad_a` | 302,803 | 1.2 | – | 41 ± 12 | 31 ± 12 | – | – |
+| Local | `local_ravdess_a` | 302,803 | 1.2 | – | 38 ± 7 | 28 ± 7 | – | – |
 | T6 | `t6_meld` | 302,803 | 1.2 | 3.8 ± 1.1 | – | – | – | – |
 
 Model B's parameters and inference time exclude its frozen encoders (3D ResNet-101 + ResNet-18, about 95 M

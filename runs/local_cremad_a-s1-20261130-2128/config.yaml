@@ -1,0 +1,17 @@
+max_epochs: 150
+min_epochs: 20
+patience: 10
+monitor: val_score
+batch_size: 16
+protocol: 4
+score_test: true
+dataset: v2
+name: local_cremad_a
+model:
+  preset: d2
+  augment: true
+corpus:
+  train: cremad
+  test: cremad
+source_run: t5_cremad_to_ravdess_a-s1-20261126-1926
+evaluation_only: true
