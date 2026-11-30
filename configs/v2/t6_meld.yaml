@@ -1,0 +1,6 @@
+# T6, zero-shot on data from outside the studio (ADR 0030): the best federated model (model A + aug), chosen on mean
+# val_score over splits 0-2 among the candidates below, scored once per split on the MELD test split (TV dialogue,
+# natural speech and faces). MELD is never trained on, tuned on or used for selection. Run with mffer.evaluate.
+name: t6_meld
+dataset: meld
+candidates: [t3a_fedavg_a, t3b_k2_a, t3b_k5_a, t3b_k10_a]

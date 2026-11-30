@@ -1,0 +1,8 @@
+# T1.2 (augmented variant), model B with training-time augmentation (ADR 0029): each epoch, each clip's video
+# features come from one of 5 stored views (clean + 4 with model A's flip/crop, scripts/extract_mocanu.py --view);
+# audio unchanged. Otherwise identical to t1_b.
+name: t1_b_aug
+dataset: v2
+model:
+  preset: mocanu
+  augment: true

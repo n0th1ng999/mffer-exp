@@ -1,0 +1,10 @@
+max_epochs: 150
+min_epochs: 20
+patience: 10
+monitor: val_displayed_valence_macro_f1
+batch_size: 16
+protocol: 3
+score_test: true
+name: u2_video
+model:
+  preset: video_only

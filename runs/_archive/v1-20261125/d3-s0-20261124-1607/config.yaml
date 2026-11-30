@@ -1,0 +1,9 @@
+max_epochs: 90
+patience: 5
+monitor: val_displayed_valence_macro_f1
+batch_size: 16
+protocol: 2
+score_test: true
+name: d3
+model:
+  preset: d3

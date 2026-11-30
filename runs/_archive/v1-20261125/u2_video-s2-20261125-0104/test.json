@@ -1,0 +1,95 @@
+{
+ "best_epoch": 1,
+ "epochs_run": 20,
+ "val_at_best": {
+  "epoch": 0.0,
+  "displayed_emotion_accuracy": 0.1616905778646469,
+  "displayed_emotion_loss": 1.7946412563323975,
+  "displayed_emotion_macro_f1": 0.13783277571201324,
+  "displayed_intensity_loss": 0.015797294676303864,
+  "displayed_intensity_mae": 0.25700458884239197,
+  "displayed_valence_accuracy": 0.673129141330719,
+  "displayed_valence_loss": 0.9036774635314941,
+  "displayed_valence_macro_f1": 0.2774295508861542,
+  "loss": 4.472719669342041,
+  "perceived_emotion_accuracy": 0.273194819688797,
+  "perceived_emotion_loss": 1.6496394872665405,
+  "perceived_emotion_macro_f1": 0.10252932459115982,
+  "perceived_intensity_loss": 0.034555431455373764,
+  "perceived_intensity_mae": 0.15824896097183228,
+  "val_displayed_emotion_accuracy": 0.17073170840740204,
+  "val_displayed_emotion_loss": 1.7911484241485596,
+  "val_displayed_emotion_macro_f1": 0.0486111082136631,
+  "val_displayed_intensity_loss": 0.013771256431937218,
+  "val_displayed_intensity_mae": 0.23877069354057312,
+  "val_displayed_valence_accuracy": 0.6829268336296082,
+  "val_displayed_valence_loss": 0.8590613603591919,
+  "val_displayed_valence_macro_f1": 0.27053138613700867,
+  "val_loss": 4.402329921722412,
+  "val_perceived_emotion_accuracy": 0.25718390941619873,
+  "val_perceived_emotion_loss": 1.6314550638198853,
+  "val_perceived_emotion_macro_f1": 0.06819047033786774,
+  "val_perceived_intensity_loss": 0.02507409080862999,
+  "val_perceived_intensity_mae": 0.1325151026248932
+ },
+ "test": {
+  "n_clips": 1546,
+  "n_actors": 19,
+  "displayed_emotion": {
+   "n": 1546,
+   "accuracy": 0.17076326002587322,
+   "macro_f1": 0.04861878453038674,
+   "accuracy_by_sex": {
+    "Female": 0.17079889807162535,
+    "Male": 0.17073170731707318
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.04862745098039215,
+    "Male": 0.04861111111111111
+   }
+  },
+  "perceived_emotion": {
+   "n": 1465,
+   "accuracy": 0.2689419795221843,
+   "macro_f1": 0.07064730141653218,
+   "accuracy_by_sex": {
+    "Female": 0.22,
+    "Male": 0.3137254901960784
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.06010928961748634,
+    "Male": 0.07960199004975124
+   }
+  },
+  "displayed_valence": {
+   "n": 1546,
+   "accuracy": 0.6830530401034929,
+   "macro_f1": 0.27056110684089163,
+   "accuracy_by_sex": {
+    "Female": 0.6831955922865014,
+    "Male": 0.6829268292682927
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.270594653573377,
+    "Male": 0.2705314009661836
+   }
+  },
+  "displayed_intensity": {
+   "n": 285,
+   "mae": 0.239670068025589
+  },
+  "perceived_intensity": {
+   "n": 1546,
+   "mae": 0.133602574467659
+  },
+  "ieo_perceived_intensity_by_level": {
+   "mean_pred": {
+    "HI": 0.5225676894187927,
+    "LO": 0.5225350260734558,
+    "MD": 0.5225575566291809
+   },
+   "spearman_pred_vs_level": 0.013006143849610866,
+   "spearman_true_vs_level": 0.3153876057736525
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 The run directories are the only source. `./run` calls this after every run; by hand (mffer env):
 `conda run -n mffer python scripts/render_results.py`. Which runs count comes from `mffer.report.load_runs`,
-so this page and the paper tables always agree (latest finished CPU run per config and split, selected on
+so this page and the paper tables always agree (latest finished CPU or CUDA run per config and split, selected on
 the current monitor).
 
 The page: a summary per experiment (mean ± sd over splits), a list of runs, and for the selected run its
@@ -17,18 +17,25 @@ import statistics
 from datetime import datetime
 from pathlib import Path
 
+import yaml
+
 from mffer.report import load_runs as report_runs
+from mffer.train import DEFAULTS
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_DIR = re.compile(r"^(?P<config>.+)-s(?P<split>\d)-(?P<stamp>\d{8}-\d{4})$")
-EXPERIMENTS = {  # config name -> (README ID, description), in README order (B0 has its own row)
-    "u1_audio": ("U1", "Audio-only"), "u2_video": ("U2", "Video-only"),
-    "c1_m1": ("C1", "M1 audio-visual baseline"), "c2_m3": ("C2", "M3 full model"),
-    "d1": ("D1", "M1 + deeper visual encoder"), "d2": ("D2", "D1 + gating"),
-    "d3": ("D3", "D2 + demographics"), "d4": ("D4", "D2 + text"),
-    "f1_iid": ("F1", "FL-IID, 2 clients"), "f2_actor": ("F2", "FL-non-IID, 2 clients"),
-    "f3_actor4": ("F3", "FL-non-IID, 4 clients"), "f4_fedprox": ("F4", "FedProx, 2 clients"),
-    "l1_local_c0": ("L1", "Local-only, client 0"), "l1_local_c1": ("L1", "Local-only, client 1"),
+EXPERIMENTS = {  # config name -> (ID, description): the V2 tests (ADRs 0024-0028); V1's page is in runs/_archive
+    "t1_a": ("T1.1", "Model A: CNN (D2), from scratch"),
+    "t1_a_aug": ("T1.1", "Model A + augmentation (flip, crop)"),
+    "t1_b": ("T1.2", "Model B: Mocanu et al. 2023, frozen encoders"),
+    "t1_b_aug": ("T1.2", "Model B + augmentation (flip, crop)"),
+    "t3a_fedavg_a": ("T3a", "FedAvg, one client per corpus"),
+    "t5_cremad_to_ravdess_a": ("T5", "New kiosk: trained on CREMA-D, tested on RAVDESS"),
+    "t5_ravdess_to_cremad_a": ("T5", "New kiosk: trained on RAVDESS, tested on CREMA-D"),
+    "t3b_k2_a": ("T3b", "FedAvg, 2 random-actor clients"),
+    "t3b_k5_a": ("T3b", "FedAvg, 5 random-actor clients"),
+    "t3b_k10_a": ("T3b", "FedAvg, 10 random-actor clients"),
+    "t6_meld": ("T6", "Zero-shot on MELD (TV, in the wild): the best federated model, test only"),
 }
 B0_CONFIG = "b0_majority"   # python -m mffer.baselines; its mean over splits is the "≤ B0" reference
 BASELINE: dict[str, float] = {}   # "<head>.<metric>" -> B0 mean over splits
@@ -38,17 +45,17 @@ CLASSES = {  # fixed order, as in mffer/data/cremad.py
     "displayed_valence": ["negative", "neutral", "positive"],
 }
 # (label, head, metric, higher is better), in the paper's priority order (metrics.PRIORITY, ADR 0014)
-COLUMNS = [
-    ("Valence F1 (primary)", "displayed_valence", "macro_f1", True),
+COLUMNS = [  # protocol 4 (ADR 0026): the selection score and its four parts, on test; then the other heads
+    ("Score (val-selected)", "score", "score", True),
+    ("Valence F1 CREMA-D", "score", "cremad_displayed_valence_macro_f1", True),
+    ("Valence F1 RAVDESS", "score", "ravdess_displayed_valence_macro_f1", True),
+    ("Emotion F1 CREMA-D", "score", "cremad_displayed_emotion_macro_f1", True),
+    ("Emotion F1 RAVDESS", "score", "ravdess_displayed_emotion_macro_f1", True),
+    ("Valence F1 (pooled)", "displayed_valence", "macro_f1", True),
+    ("Emotion F1 (pooled)", "displayed_emotion", "macro_f1", True),
     ("Displayed intensity MAE", "displayed_intensity", "mae", False),
-    ("Perceived intensity MAE", "perceived_intensity", "mae", False),
-    ("Valence acc", "displayed_valence", "accuracy", True),
-    ("Displayed emotion F1", "displayed_emotion", "macro_f1", True),
-    ("Displayed emotion acc", "displayed_emotion", "accuracy", True),
-    ("Perceived emotion F1", "perceived_emotion", "macro_f1", True),
-    ("Perceived emotion acc", "perceived_emotion", "accuracy", True),
 ]
-RUN_COLUMNS = COLUMNS[:4]   # runs list: the prioritised scores only
+RUN_COLUMNS = COLUMNS[:5]   # runs list: the score and its parts
 
 
 def confusion(path: Path) -> dict:
@@ -88,7 +95,10 @@ def load_runs() -> list[dict]:
         eid, desc = EXPERIMENTS.get(match["config"], (match["config"], ""))
         run = {"dir": path.name, "config": match["config"], "id": eid, "desc": desc,
                "split": int(match["split"]), "stamp": match["stamp"], "test": None, "best_epoch": None,
-               "epochs": {}, "meta": {}, "confusion": {}}
+               "epochs": {}, "meta": {}, "confusion": {}, "max_epochs": DEFAULTS["max_epochs"]}
+        if (path / "config.yaml").exists():
+            run["max_epochs"] = (yaml.safe_load((path / "config.yaml").read_text()) or {}).get("max_epochs",
+                                                                                               run["max_epochs"])
         if (path / "epochs.csv").exists():
             with open(path / "epochs.csv") as f:
                 table = list(csv.DictReader(f))
@@ -134,7 +144,7 @@ def summary_table(runs: list[dict]) -> str:
     base = "".join(f"<td>{fmt(BASELINE.get(f'{h}.{m}'), m == 'mae')}</td>" for _, h, m, _ in COLUMNS)
     n_b0 = sum(r["config"] == B0_CONFIG and r["status"] == "counted" for r in runs)
     rows = [f'<tr class="baseline"><td>B0</td><td>Majority class / constant <span class="sd">(mean over splits)'
-            f"</span></td><td>{n_b0} / 3</td>{base}</tr>"]
+            f"</span></td><td>{n_b0} / 3</td>{base}</tr>"] if n_b0 else []
     for config, (eid, desc) in EXPERIMENTS.items():
         counted = [r for r in runs if r["config"] == config and r["status"] == "counted"]
         if not counted:
@@ -513,7 +523,7 @@ function render(dir) {
   state.run = run; state.hover = null;
   const n = (run.epochs.loss || []).length; state.from = 1; state.to = Math.max(n, 1);
   const t = run.test || {}, meta = run.meta || {};
-  const stopped = run.best_epoch && n ? (n < 90 ? `stopped early after ${n - run.best_epoch} epochs without improvement` : "ran the full 90 epochs") : "";
+  const stopped = run.best_epoch && n ? (n < run.max_epochs ? `stopped early after ${n - run.best_epoch} epochs without improvement` : `ran the full ${run.max_epochs} epochs`) : "";
   let h = `<div class="head"><h2>${run.id} · split ${run.split}</h2><span class="badge ${run.state}">${run.status}</span>
     <code>runs/${esc(run.dir)}</code>${run.warning ? `<span class="flag">⚠ ${esc(run.warning)}</span>` : ""}</div>
     <div class="facts"><span>${esc(run.desc)}</span>

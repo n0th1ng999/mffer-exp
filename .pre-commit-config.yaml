@@ -10,6 +10,7 @@ repos:
       - id: trailing-whitespace
       - id: check-added-large-files   # no data, checkpoints or HDF5 in git
         args: [--maxkb=1000]
+        exclude: ^notebooks/data_and_experiments\.ipynb$   # executed notebook with video frames and audio (5.5 MB): figures are the deliverable
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.12.0
     hooks:

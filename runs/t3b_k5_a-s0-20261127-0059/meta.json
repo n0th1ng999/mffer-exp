@@ -1,0 +1,46 @@
+{
+ "config_file": "configs/v2/t3b_k5_a.yaml",
+ "split": 0,
+ "seed": 0,
+ "git": "8ba3aa2",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 ",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "deterministic": true,
+ "started": "2026-11-27T00:59:38.456577",
+ "parameters": 302803,
+ "update_bytes": 1211212,
+ "model_bytes": 1211212,
+ "train_clips": 5944,
+ "clients": [
+  {
+   "clips": 1236,
+   "actors": 17
+  },
+  {
+   "clips": 1203,
+   "actors": 17
+  },
+  {
+   "clips": 1198,
+   "actors": 16
+  },
+  {
+   "clips": 1121,
+   "actors": 16
+  },
+  {
+   "clips": 1186,
+   "actors": 15
+  }
+ ],
+ "client_optimizer": "fresh Adam(1e-4) every round; clients keep no state",
+ "client_devices_checked": true,
+ "train_minutes": 113.80282935246699,
+ "inference_ms_per_clip": 2.987757870953458,
+ "finished": "2026-11-27T02:53:33.115291"
+}

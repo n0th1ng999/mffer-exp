@@ -1,4 +1,6 @@
 """Metrics on a small hand-made predictions table, and the Keras macro-F1 that picks the epoch."""
+import json
+
 import keras
 import numpy as np
 import pandas as pd
@@ -42,6 +44,20 @@ def test_ieo_ordering_check_uses_levelled_clips_only():
     m = compute(table())["ieo_perceived_intensity_by_level"]
     assert set(m["mean_pred"]) == {"LO", "MD", "HI"}
     assert m["spearman_pred_vs_level"] == pytest.approx(1.0)
+
+
+def test_heads_without_any_label_are_reported_empty_and_the_json_stays_valid():
+    """A RAVDESS-only test (T5 CREMA-D -> RAVDESS) or MELD (T6): no perceived label and, on MELD, no intensity at all.
+    compute() raised ValueError (macro-F1 of an empty set) and would have written NaN MAEs."""
+    t = table().assign(corpus="ravdess", displayed_level="XX", perceived_emotion_mask=0, perceived_intensity_mask=0,
+                       displayed_intensity_mask=0)
+    t["displayed_valence_true"] = t["displayed_valence_pred"] = "negative"
+    t["displayed_valence_mask"] = 1
+    m = compute(t)
+    assert m["perceived_emotion"] == m["perceived_intensity"] == m["displayed_intensity"] == {"n": 0}
+    assert m["displayed_emotion"]["n"] == 4 and "ieo_perceived_intensity_by_level" not in m
+    assert set(m["score"]) == {"score", "ravdess_displayed_valence_macro_f1", "ravdess_displayed_emotion_macro_f1"}
+    json.dumps(m, allow_nan=False)   # what test.json needs
 
 
 @pytest.mark.parametrize("seed", range(3))

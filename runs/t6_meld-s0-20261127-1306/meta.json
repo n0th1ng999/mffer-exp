@@ -1,0 +1,29 @@
+{
+ "config_file": "configs/v2/t6_meld.yaml",
+ "split": 0,
+ "seed": 0,
+ "source_run": "t3b_k2_a-s0-20261126-2128",
+ "source_config": "t3b_k2_a",
+ "selection": {
+  "chosen": "t3b_k2_a",
+  "mean_val_score": {
+   "t3a_fedavg_a": 0.6664718023860282,
+   "t3b_k2_a": 0.7187767740208173,
+   "t3b_k5_a": 0.6640245774763318,
+   "t3b_k10_a": 0.5647788939277717
+  }
+ },
+ "git": "8ba3aa2",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "parameters": 302803,
+ "model_bytes": 1211212,
+ "update_bytes": 1211212,
+ "clips": 2610,
+ "face_share": 0.9829885057471264,
+ "inference_ms_per_clip": 5.3348368904205445,
+ "started": "2026-11-27T13:06:27.517488",
+ "finished": "2026-11-27T13:06:27.517646"
+}

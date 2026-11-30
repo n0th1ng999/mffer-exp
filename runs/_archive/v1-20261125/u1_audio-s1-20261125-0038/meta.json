@@ -1,0 +1,32 @@
+{
+ "config_file": "configs/runs/u1_audio.yaml",
+ "split": 1,
+ "seed": 1,
+ "git": "c357f93",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 ",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "deterministic": true,
+ "started": "2026-11-25T00:38:00.681169",
+ "parameters": 60369,
+ "coverage": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 0.9411307573318481,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 0.18360209465026855,
+  "perceived_intensity": 1.0
+ },
+ "loss_weights_applied": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 1.0625516084874849,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 1.089312191023565,
+  "perceived_intensity": 0.2
+ },
+ "train_minutes": 6.735749116166699,
+ "finished": "2026-11-25T00:44:45.899535"
+}

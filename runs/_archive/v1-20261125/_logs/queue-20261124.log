@@ -1,0 +1,21 @@
+2026-11-24 14:55 c2 finished; starting queue
+2026-11-24 14:55 start d1
+2026-11-24 15:27 done  d1
+2026-11-24 15:27 start d2
+2026-11-24 16:07 done  d2
+2026-11-24 16:07 start d3
+2026-11-24 16:22 done  d3
+2026-11-24 16:22 start d4
+2026-11-24 16:56 done  d4
+2026-11-24 16:56 start f1
+2026-11-24 17:17 done  f1
+2026-11-24 17:17 start f2
+2026-11-24 17:38 done  f2
+2026-11-24 17:38 start l1
+2026-11-24 17:57 done  l1
+2026-11-24 17:57 start f3
+2026-11-24 18:05 done  f3
+2026-11-24 18:05 start f4
+2026-11-24 18:12 done  f4
+2026-11-24 18:12 queue finished
+2026-11-24 18:45 protocol 3 fix: F1-F4/L1 of this queue collapsed (early stop before valence moved)

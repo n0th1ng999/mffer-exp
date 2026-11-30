@@ -1,0 +1,37 @@
+{
+ "split": 0,
+ "git": "77cedb9",
+ "gpu": [],
+ "parameters": 0,
+ "predicts": {
+  "displayed_emotion": [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "perceived_emotion": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "displayed_valence": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "displayed_intensity": [
+   0.6666666865348816
+  ],
+  "perceived_intensity": [
+   0.6312206387519836
+  ]
+ },
+ "started": "2026-11-24T12:51:10.406655",
+ "finished": "2026-11-24T12:51:10.493277"
+}

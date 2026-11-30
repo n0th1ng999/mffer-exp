@@ -1,0 +1,129 @@
+{
+ "best_epoch": 46,
+ "epochs_run": 56,
+ "val_at_best": {
+  "epoch": 45.0,
+  "displayed_emotion_accuracy": 0.9142857193946838,
+  "displayed_emotion_loss": 0.2341647744178772,
+  "displayed_emotion_macro_f1": 0.9156009554862976,
+  "displayed_intensity_loss": 0.01139354333281517,
+  "displayed_intensity_mae": 0.165521502494812,
+  "displayed_valence_accuracy": 0.9868907332420349,
+  "displayed_valence_loss": 0.03824816271662712,
+  "displayed_valence_macro_f1": 0.9810419678688049,
+  "loss": 0.6719673871994019,
+  "perceived_emotion_accuracy": 0.8578481674194336,
+  "perceived_emotion_loss": 0.3180570602416992,
+  "perceived_emotion_macro_f1": 0.8353295922279358,
+  "perceived_intensity_loss": 0.008777019567787647,
+  "perceived_intensity_mae": 0.08075184375047684,
+  "val_cremad_displayed_emotion_macro_f1": 0.6925385582662759,
+  "val_cremad_displayed_valence_macro_f1": 0.832101194522609,
+  "val_displayed_emotion_accuracy": 0.6997578740119934,
+  "val_displayed_emotion_loss": 1.2144922018051147,
+  "val_displayed_emotion_macro_f1": 0.6909472346305847,
+  "val_displayed_intensity_loss": 0.009697298519313335,
+  "val_displayed_intensity_mae": 0.1518162041902542,
+  "val_displayed_valence_accuracy": 0.8595641851425171,
+  "val_displayed_valence_loss": 0.5716606378555298,
+  "val_displayed_valence_macro_f1": 0.8248353600502014,
+  "val_loss": 3.064164876937866,
+  "val_perceived_emotion_accuracy": 0.7025862336158752,
+  "val_perceived_emotion_loss": 1.0225551128387451,
+  "val_perceived_emotion_macro_f1": 0.6142570376396179,
+  "val_perceived_intensity_loss": 0.008396313525736332,
+  "val_perceived_intensity_mae": 0.07684727013111115,
+  "val_ravdess_displayed_emotion_macro_f1": 0.6612348725645343,
+  "val_ravdess_displayed_valence_macro_f1": 0.7195171026156942,
+  "val_score": 0.7263479319922783
+ },
+ "test": {
+  "n_clips": 1722,
+  "n_actors": 23,
+  "displayed_emotion": {
+   "n": 1722,
+   "accuracy": 0.6806039488966318,
+   "macro_f1": 0.668913499911502,
+   "accuracy_by_sex": {
+    "Female": 0.7137592137592138,
+    "Male": 0.6508810572687225
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.7007526086541631,
+    "Male": 0.6412185256215167
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.6585443013869351,
+    "ravdess": 0.7596952458501455
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.6720569210866753,
+    "ravdess": 0.7556818181818182
+   }
+  },
+  "perceived_emotion": {
+   "n": 1465,
+   "accuracy": 0.6580204778156996,
+   "macro_f1": 0.6050208912383198,
+   "accuracy_by_sex": {
+    "Female": 0.6557142857142857,
+    "Male": 0.6601307189542484
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.6098628435214638,
+    "Male": 0.5979802298470294
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.6050208912383198
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.6580204778156996
+   }
+  },
+  "displayed_valence": {
+   "n": 1722,
+   "accuracy": 0.8205574912891986,
+   "macro_f1": 0.7677578382359082,
+   "accuracy_by_sex": {
+    "Female": 0.855036855036855,
+    "Male": 0.789647577092511
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.8127993873448419,
+    "Male": 0.7284512482486738
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.7628563481784011,
+    "ravdess": 0.8239364121717063
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.815653298835705,
+    "ravdess": 0.8636363636363636
+   }
+  },
+  "displayed_intensity": {
+   "n": 445,
+   "mae": 0.16064058244228363
+  },
+  "perceived_intensity": {
+   "n": 1546,
+   "mae": 0.07993246614933014
+  },
+  "score": {
+   "score": 0.7512580768967969,
+   "cremad_displayed_valence_macro_f1": 0.7628563481784011,
+   "ravdess_displayed_valence_macro_f1": 0.8239364121717063,
+   "cremad_displayed_emotion_macro_f1": 0.6585443013869351,
+   "ravdess_displayed_emotion_macro_f1": 0.7596952458501455
+  },
+  "ieo_perceived_intensity_by_level": {
+   "mean_pred": {
+    "HI": 0.6714159846305847,
+    "LO": 0.62517249584198,
+    "MD": 0.6401561498641968
+   },
+   "spearman_pred_vs_level": 0.2826877530686506,
+   "spearman_true_vs_level": 0.3153876057736525
+  }
+ }
+}

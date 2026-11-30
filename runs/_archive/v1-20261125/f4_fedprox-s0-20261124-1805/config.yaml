@@ -1,0 +1,13 @@
+max_epochs: 90
+patience: 5
+monitor: val_displayed_valence_macro_f1
+batch_size: 16
+protocol: 2
+score_test: true
+name: f4_fedprox
+model:
+  preset: m3
+federated:
+  clients: 2
+  partition: actor
+  mu: 0.01

@@ -1,0 +1,24 @@
+# PyTorch environment for model B's frozen feature extraction (scripts/extract_mocanu.py, ADR 0025).
+# Separate from `mffer` (TensorFlow): the pretrained encoders are PyTorch-only. Versions are those of the env that
+# produced processed/v2/mocanu.h5 on 25 Nov 2026 (Linux, CUDA 13.2 wheels); a different torch/torchvision can change
+# the frozen features slightly, and with them model B's results.
+#   conda env create -f environment-torch.yml
+#   conda run -n mffer-torch python scripts/extract_mocanu.py
+name: mffer-torch
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - torch==2.15.0
+      - torchvision==0.29.2
+      - opencv-python-headless==5.1.0.95
+      - librosa==0.11.0
+      - soundfile==0.14.0
+      - h5py==3.16.0
+      - numpy==2.4.6
+      - pandas==3.1.1
+      - scipy==1.17.1
+      - tqdm==4.70.1
+      - pyyaml==6.0.4

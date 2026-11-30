@@ -1,0 +1,34 @@
+{
+ "config_file": "configs/v2/t3a_fedavg_a.yaml",
+ "split": 0,
+ "seed": 0,
+ "git": "213adeb",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 ",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "deterministic": true,
+ "started": "2026-11-26T16:32:52.651287",
+ "parameters": 302803,
+ "update_bytes": 1211212,
+ "model_bytes": 1211212,
+ "train_clips": 5944,
+ "clients": [
+  {
+   "clips": 5152,
+   "actors": 63
+  },
+  {
+   "clips": 792,
+   "actors": 18
+  }
+ ],
+ "client_optimizer": "fresh Adam(1e-4) every round; clients keep no state",
+ "client_devices_checked": true,
+ "train_minutes": 56.43196026488343,
+ "inference_ms_per_clip": 4.80617818924724,
+ "finished": "2026-11-26T17:29:28.647844"
+}

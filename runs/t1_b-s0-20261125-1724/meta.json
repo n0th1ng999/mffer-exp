@@ -1,0 +1,30 @@
+{
+ "config_file": "configs/v2/t1_b.yaml",
+ "split": 0,
+ "seed": 0,
+ "git": "ca7a510",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 ",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "deterministic": true,
+ "started": "2026-11-25T17:24:06.917347",
+ "parameters": 12868799,
+ "model_bytes": 51475196,
+ "trainable_parameters": 12868799,
+ "train_clips": 5944,
+ "coverage": {
+  "displayed_emotion": 1.0,
+  "emotion_embedding": 1.0
+ },
+ "loss_weights_applied": {
+  "displayed_emotion": 1.0,
+  "emotion_embedding": 1.0
+ },
+ "train_minutes": 32.56250900983311,
+ "inference_ms_per_clip": 9.12018116319915,
+ "finished": "2026-11-25T20:05:30.659494"
+}
