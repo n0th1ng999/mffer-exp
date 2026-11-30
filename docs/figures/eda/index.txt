@@ -1,0 +1,24 @@
+file	notebook cell	section
+02_1-2-how-the-recordings-were-organised.png	cell 8	1.2 How the recordings were organised
+03_1-3-task-1-displayed-emotion-and-task-3-displayed-valence.png	cell 11	1.3 Task 1: displayed emotion (and task 3: displayed valence)
+04_1-4-task-4-displayed-intensity-and-why-it-is-missing-for-mos.png	cell 13	1.4 Task 4: displayed intensity, and why it is missing for most clips
+05_1-5-task-2-perceived-emotion.png	cell 15	1.5 Task 2: perceived emotion
+06_1-5-task-2-perceived-emotion.png	cell 16	1.5 Task 2: perceived emotion
+07_1-6-task-5-perceived-intensity.png	cell 19	1.6 Task 5: perceived intensity
+08_1-7-the-actors.png	cell 21	1.7 The actors
+09_1-8-audio-length.png	cell 23	1.8 Audio length
+10_2-4b-look-spectrograms.png	cell 46	2.4b Look: spectrograms
+11_2-4c-look-acoustic-descriptors-over-all-24-actors.png	cell 48	2.4c Look: acoustic descriptors over all 24 actors
+12_2-4d-look-one-map-of-all-clips.png	cell 50	2.4d Look: one map of all clips
+13_2-5b-label-skew.png	cell 61	2.5b Label skew
+14_2-5c-intensity-does-strong-mean-high.png	cell 63	2.5c Intensity: does "strong" mean "high"?
+15_2-5d-feature-skew-can-a-classifier-tell-which-corpus-a-clip-.png	cell 67	2.5d Feature skew: can a classifier tell which corpus a clip came from?
+16_2-6-audio-length-silence-and-the-4-second-window.png	cell 73	2.6 Audio length, silence and the 4-second window
+18_2-8c-where-the-face-is-and-how-big.png	cell 83	2.8c Where the face is, and how big
+19_2-8d-background-and-colour-a-visual-corpus-fingerprint.png	cell 85	2.8d Background and colour: a visual corpus fingerprint?
+20_2-8e-do-the-ten-frames-show-the-person-speaking.png	cell 87	2.8e Do the ten frames show the person speaking?
+21_2-8f-facial-movement-by-emotion-and-intensity.png	cell 89	2.8f Facial movement by emotion and intensity
+22_2-9-zero-shot-do-our-trained-crema-d-models-work-on-ravdess.png	cell 94	2.9 Zero-shot: do our trained CREMA-D models work on RAVDESS?
+24_4-3-labels-seven-emotions-one-sentiment.png	cell 114	4.3 Labels: seven emotions, one sentiment
+25_4-4-speakers.png	cell 119	4.4 Speakers
+26_4-5-audio-length-silence-and-recording.png	cell 121	4.5 Audio: length, silence and recording
