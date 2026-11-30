@@ -1,0 +1,129 @@
+{
+ "best_epoch": 35,
+ "epochs_run": 45,
+ "val_at_best": {
+  "epoch": 34.0,
+  "displayed_emotion_accuracy": 0.8334454894065857,
+  "displayed_emotion_loss": 0.45059970021247864,
+  "displayed_emotion_macro_f1": 0.8333533406257629,
+  "displayed_intensity_loss": 0.011919679120182991,
+  "displayed_intensity_mae": 0.16913557052612305,
+  "displayed_valence_accuracy": 0.9345558285713196,
+  "displayed_valence_loss": 0.16120083630084991,
+  "displayed_valence_macro_f1": 0.906419575214386,
+  "loss": 1.2117078304290771,
+  "perceived_emotion_accuracy": 0.7915980219841003,
+  "perceived_emotion_loss": 0.48072633147239685,
+  "perceived_emotion_macro_f1": 0.7540573477745056,
+  "perceived_intensity_loss": 0.008800609968602657,
+  "perceived_intensity_mae": 0.08093825727701187,
+  "val_cremad_displayed_emotion_macro_f1": 0.6536310580600958,
+  "val_cremad_displayed_valence_macro_f1": 0.7815260766681106,
+  "val_displayed_emotion_accuracy": 0.6622276306152344,
+  "val_displayed_emotion_loss": 1.0575045347213745,
+  "val_displayed_emotion_macro_f1": 0.6555315852165222,
+  "val_displayed_intensity_loss": 0.01218167319893837,
+  "val_displayed_intensity_mae": 0.17207595705986023,
+  "val_displayed_valence_accuracy": 0.851089596748352,
+  "val_displayed_valence_loss": 0.3881497085094452,
+  "val_displayed_valence_macro_f1": 0.7838155627250671,
+  "val_loss": 2.3984181880950928,
+  "val_perceived_emotion_accuracy": 0.6666666865348816,
+  "val_perceived_emotion_loss": 0.7619183659553528,
+  "val_perceived_emotion_macro_f1": 0.578040361404419,
+  "val_perceived_intensity_loss": 0.00857597403228283,
+  "val_perceived_intensity_mae": 0.07893607020378113,
+  "val_ravdess_displayed_emotion_macro_f1": 0.6843172295615424,
+  "val_ravdess_displayed_valence_macro_f1": 0.8126984126984128,
+  "val_score": 0.7330431942470403
+ },
+ "test": {
+  "n_clips": 1728,
+  "n_actors": 23,
+  "displayed_emotion": {
+   "n": 1728,
+   "accuracy": 0.6736111111111112,
+   "macro_f1": 0.6744534595619532,
+   "accuracy_by_sex": {
+    "Female": 0.6440677966101694,
+    "Male": 0.7006651884700665
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.6444199440412789,
+    "Male": 0.6989450275160274
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.66977108123627,
+    "ravdess": 0.7275151522737892
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.6681701030927835,
+    "ravdess": 0.7215909090909091
+   }
+  },
+  "perceived_emotion": {
+   "n": 1485,
+   "accuracy": 0.6632996632996633,
+   "macro_f1": 0.626225985593845,
+   "accuracy_by_sex": {
+    "Female": 0.6165730337078652,
+    "Male": 0.7063389391979301
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.6044675572548097,
+    "Male": 0.6285616214183626
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.626225985593845
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.6632996632996633
+   }
+  },
+  "displayed_valence": {
+   "n": 1728,
+   "accuracy": 0.859375,
+   "macro_f1": 0.798425953905983,
+   "accuracy_by_sex": {
+    "Female": 0.8486682808716707,
+    "Male": 0.8691796008869179
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.7593620399502394,
+    "Male": 0.827585732101503
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.798962541010032,
+    "ravdess": 0.8295880072893862
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.8576030927835051,
+    "ravdess": 0.875
+   }
+  },
+  "displayed_intensity": {
+   "n": 445,
+   "mae": 0.1611274778842926
+  },
+  "perceived_intensity": {
+   "n": 1552,
+   "mae": 0.08178558945655823
+  },
+  "score": {
+   "score": 0.7564591954523693,
+   "cremad_displayed_valence_macro_f1": 0.798962541010032,
+   "ravdess_displayed_valence_macro_f1": 0.8295880072893862,
+   "cremad_displayed_emotion_macro_f1": 0.66977108123627,
+   "ravdess_displayed_emotion_macro_f1": 0.7275151522737892
+  },
+  "ieo_perceived_intensity_by_level": {
+   "mean_pred": {
+    "HI": 0.6566027998924255,
+    "LO": 0.604602038860321,
+    "MD": 0.6219862699508667
+   },
+   "spearman_pred_vs_level": 0.3980715754131903,
+   "spearman_true_vs_level": 0.41489485189796554
+  }
+ }
+}

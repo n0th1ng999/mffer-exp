@@ -1,0 +1,36 @@
+{
+ "config_file": "configs/v2/t5_ravdess_to_cremad_a.yaml",
+ "split": 2,
+ "seed": 2,
+ "git": "213adeb",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 ",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "deterministic": true,
+ "started": "2026-11-26T21:23:35.143463",
+ "parameters": 302803,
+ "model_bytes": 1211212,
+ "trainable_parameters": 302227,
+ "train_clips": 792,
+ "coverage": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 0.0,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 0.9090909361839294,
+  "perceived_intensity": 0.0
+ },
+ "loss_weights_applied": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 0.0,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 0.21999999344348928,
+  "perceived_intensity": 0.0
+ },
+ "train_minutes": 4.707337390900163,
+ "inference_ms_per_clip": 2.98981531630472,
+ "finished": "2026-11-26T21:28:22.976553"
+}

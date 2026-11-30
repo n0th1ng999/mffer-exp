@@ -1,0 +1,31 @@
+{
+ "config_file": "configs/runs/f2_actor.yaml",
+ "split": 1,
+ "seed": 1,
+ "git": "c357f93",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 ",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "deterministic": true,
+ "started": "2026-11-25T04:31:06.954465",
+ "parameters": 361396,
+ "update_bytes": 1445584,
+ "clients": [
+  {
+   "clips": 2606,
+   "actors": 32
+  },
+  {
+   "clips": 2541,
+   "actors": 31
+  }
+ ],
+ "client_optimizer": "fresh Adam(1e-4) every round; clients keep no state",
+ "client_devices_checked": true,
+ "train_minutes": 88.65815823954993,
+ "finished": "2026-11-25T05:59:56.419602"
+}

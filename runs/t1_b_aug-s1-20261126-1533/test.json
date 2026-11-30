@@ -1,0 +1,75 @@
+{
+ "best_epoch": 11,
+ "epochs_run": 21,
+ "val_at_best": {
+  "epoch": 10.0,
+  "displayed_emotion_accuracy": 0.9006567001342773,
+  "displayed_emotion_loss": 0.26739153265953064,
+  "displayed_emotion_macro_f1": 0.9002214074134827,
+  "emotion_embedding_loss": 0.06578654050827026,
+  "loss": 0.33389630913734436,
+  "val_cremad_displayed_emotion_macro_f1": 0.6570853756008824,
+  "val_cremad_displayed_valence_macro_f1": 0.8307555610234538,
+  "val_displayed_emotion_accuracy": 0.6598063111305237,
+  "val_displayed_emotion_loss": 1.221260666847229,
+  "val_displayed_emotion_macro_f1": 0.6640260219573975,
+  "val_emotion_embedding_loss": 0.14820511639118195,
+  "val_loss": 1.3633817434310913,
+  "val_ravdess_displayed_emotion_macro_f1": 0.7390472415181718,
+  "val_ravdess_displayed_valence_macro_f1": 0.8833896508315112,
+  "val_score": 0.7775694572435048
+ },
+ "test": {
+  "n_clips": 1733,
+  "n_actors": 23,
+  "displayed_emotion": {
+   "n": 1733,
+   "accuracy": 0.6907097518753607,
+   "macro_f1": 0.6859018076445387,
+   "accuracy_by_sex": {
+    "Female": 0.6727272727272727,
+    "Male": 0.7070484581497798
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.6652607311188908,
+    "Male": 0.7003398099741918
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.6848296434586758,
+    "ravdess": 0.6929906246368759
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.6878612716763006,
+    "ravdess": 0.7159090909090909
+   }
+  },
+  "displayed_valence": {
+   "n": 1733,
+   "accuracy": 0.8586266589728794,
+   "macro_f1": 0.7991613993630368,
+   "accuracy_by_sex": {
+    "Female": 0.8460606060606061,
+    "Male": 0.8700440528634361
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.7835766122629121,
+    "Male": 0.8129464112160764
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.7946744347041054,
+    "ravdess": 0.8367230950351154
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.8554913294797688,
+    "ravdess": 0.8863636363636364
+   }
+  },
+  "score": {
+   "score": 0.7523044494586931,
+   "cremad_displayed_valence_macro_f1": 0.7946744347041054,
+   "ravdess_displayed_valence_macro_f1": 0.8367230950351154,
+   "cremad_displayed_emotion_macro_f1": 0.6848296434586758,
+   "ravdess_displayed_emotion_macro_f1": 0.6929906246368759
+  }
+ }
+}

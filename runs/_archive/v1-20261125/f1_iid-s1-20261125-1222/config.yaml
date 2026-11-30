@@ -1,0 +1,13 @@
+max_epochs: 150
+min_epochs: 20
+patience: 10
+monitor: val_displayed_valence_macro_f1
+batch_size: 16
+protocol: 3
+score_test: true
+name: f1_iid
+model:
+  preset: m3
+federated:
+  clients: 2
+  partition: iid

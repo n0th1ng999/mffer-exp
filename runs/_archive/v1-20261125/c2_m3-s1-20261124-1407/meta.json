@@ -1,0 +1,32 @@
+{
+ "config_file": "configs/runs/c2_m3.yaml",
+ "split": 1,
+ "seed": 1,
+ "git": "77cedb9",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 ",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "deterministic": true,
+ "started": "2026-11-24T14:07:14.970874",
+ "parameters": 361396,
+ "coverage": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 0.9411307573318481,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 0.18360209465026855,
+  "perceived_intensity": 1.0
+ },
+ "loss_weights_applied": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 1.0625516084874849,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 1.089312191023565,
+  "perceived_intensity": 0.2
+ },
+ "train_minutes": 29.918900116199985,
+ "finished": "2026-11-24T14:37:15.724280"
+}

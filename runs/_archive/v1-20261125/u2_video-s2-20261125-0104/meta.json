@@ -1,0 +1,32 @@
+{
+ "config_file": "configs/runs/u2_video.yaml",
+ "split": 2,
+ "seed": 2,
+ "git": "c357f93",
+ "tensorflow": "2.19.1",
+ "keras": "3.15.1",
+ "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 ",
+ "device": "cuda",
+ "gpu": [
+  "NVIDIA GeForce RTX 4080"
+ ],
+ "deterministic": true,
+ "started": "2026-11-25T01:04:02.844448",
+ "parameters": 50257,
+ "coverage": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 0.9424195289611816,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 0.183210551738739,
+  "perceived_intensity": 1.0
+ },
+ "loss_weights_applied": {
+  "displayed_emotion": 1.0,
+  "perceived_emotion": 1.0610985545920177,
+  "displayed_valence": 1.0,
+  "displayed_intensity": 1.0916401817576697,
+  "perceived_intensity": 0.2
+ },
+ "train_minutes": 7.107301084316714,
+ "finished": "2026-11-25T01:11:13.463441"
+}

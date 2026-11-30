@@ -1,0 +1,129 @@
+{
+ "best_epoch": 41,
+ "epochs_run": 51,
+ "val_at_best": {
+  "epoch": 40.0,
+  "displayed_emotion_accuracy": 0.8436974883079529,
+  "displayed_emotion_loss": 0.41734403371810913,
+  "displayed_emotion_macro_f1": 0.8433218598365784,
+  "displayed_intensity_loss": 0.011308369226753712,
+  "displayed_intensity_mae": 0.16367197036743164,
+  "displayed_valence_accuracy": 0.9460504055023193,
+  "displayed_valence_loss": 0.13498340547084808,
+  "displayed_valence_macro_f1": 0.9216652512550354,
+  "loss": 1.0937126874923706,
+  "perceived_emotion_accuracy": 0.8107385039329529,
+  "perceived_emotion_loss": 0.4337909519672394,
+  "perceived_emotion_macro_f1": 0.7799293398857117,
+  "perceived_intensity_loss": 0.008853170089423656,
+  "perceived_intensity_mae": 0.0810786709189415,
+  "val_cremad_displayed_emotion_macro_f1": 0.7131319800955612,
+  "val_cremad_displayed_valence_macro_f1": 0.8130670868611546,
+  "val_displayed_emotion_accuracy": 0.7118644118309021,
+  "val_displayed_emotion_loss": 0.9125455021858215,
+  "val_displayed_emotion_macro_f1": 0.7134949564933777,
+  "val_displayed_intensity_loss": 0.008917479775846004,
+  "val_displayed_intensity_mae": 0.14831973612308502,
+  "val_displayed_valence_accuracy": 0.8595641851425171,
+  "val_displayed_valence_loss": 0.44173532724380493,
+  "val_displayed_valence_macro_f1": 0.8222206234931946,
+  "val_loss": 2.410202741622925,
+  "val_perceived_emotion_accuracy": 0.6925287246704102,
+  "val_perceived_emotion_loss": 0.8429722189903259,
+  "val_perceived_emotion_macro_f1": 0.6301332116127014,
+  "val_perceived_intensity_loss": 0.00837315060198307,
+  "val_perceived_intensity_mae": 0.07881500571966171,
+  "val_ravdess_displayed_emotion_macro_f1": 0.7188545285588236,
+  "val_ravdess_displayed_valence_macro_f1": 0.9200504629332649,
+  "val_score": 0.7912760146122011
+ },
+ "test": {
+  "n_clips": 1722,
+  "n_actors": 23,
+  "displayed_emotion": {
+   "n": 1722,
+   "accuracy": 0.7090592334494773,
+   "macro_f1": 0.7077512613797988,
+   "accuracy_by_sex": {
+    "Female": 0.7371007371007371,
+    "Male": 0.683920704845815
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.730148141146831,
+    "Male": 0.6854304222842232
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.7059573335242609,
+    "ravdess": 0.7289716051785019
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.7076326002587322,
+    "ravdess": 0.7215909090909091
+   }
+  },
+  "perceived_emotion": {
+   "n": 1465,
+   "accuracy": 0.6757679180887372,
+   "macro_f1": 0.642305465892432,
+   "accuracy_by_sex": {
+    "Female": 0.6814285714285714,
+    "Male": 0.6705882352941176
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.6471044308920845,
+    "Male": 0.6369834677820753
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.642305465892432
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.6757679180887372
+   }
+  },
+  "displayed_valence": {
+   "n": 1722,
+   "accuracy": 0.8571428571428571,
+   "macro_f1": 0.8026672233591294,
+   "accuracy_by_sex": {
+    "Female": 0.8722358722358723,
+    "Male": 0.8436123348017621
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.8235949812886831,
+    "Male": 0.7834310515275789
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.8089171317412566,
+    "ravdess": 0.7630747630747631
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.8628719275549805,
+    "ravdess": 0.8068181818181818
+   }
+  },
+  "displayed_intensity": {
+   "n": 445,
+   "mae": 0.15875764191150665
+  },
+  "perceived_intensity": {
+   "n": 1546,
+   "mae": 0.07998547703027725
+  },
+  "score": {
+   "score": 0.7517302083796956,
+   "cremad_displayed_valence_macro_f1": 0.8089171317412566,
+   "ravdess_displayed_valence_macro_f1": 0.7630747630747631,
+   "cremad_displayed_emotion_macro_f1": 0.7059573335242609,
+   "ravdess_displayed_emotion_macro_f1": 0.7289716051785019
+  },
+  "ieo_perceived_intensity_by_level": {
+   "mean_pred": {
+    "HI": 0.653728723526001,
+    "LO": 0.6158323884010315,
+    "MD": 0.6265332102775574
+   },
+   "spearman_pred_vs_level": 0.2505119112559587,
+   "spearman_true_vs_level": 0.3153876057736525
+  }
+ }
+}

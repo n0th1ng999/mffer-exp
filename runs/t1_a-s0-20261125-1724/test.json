@@ -1,0 +1,129 @@
+{
+ "best_epoch": 18,
+ "epochs_run": 28,
+ "val_at_best": {
+  "epoch": 17.0,
+  "displayed_emotion_accuracy": 0.7839838266372681,
+  "displayed_emotion_loss": 0.5577855110168457,
+  "displayed_emotion_macro_f1": 0.7823362946510315,
+  "displayed_intensity_loss": 0.012695216573774815,
+  "displayed_intensity_mae": 0.17423385381698608,
+  "displayed_valence_accuracy": 0.9259757995605469,
+  "displayed_valence_loss": 0.18450018763542175,
+  "displayed_valence_macro_f1": 0.8908795714378357,
+  "loss": 1.4056456089019775,
+  "perceived_emotion_accuracy": 0.7588550448417664,
+  "perceived_emotion_loss": 0.5329581499099731,
+  "perceived_emotion_macro_f1": 0.7074134945869446,
+  "perceived_intensity_loss": 0.010094479657709599,
+  "perceived_intensity_mae": 0.08634030073881149,
+  "val_cremad_displayed_emotion_macro_f1": 0.6093500888697589,
+  "val_cremad_displayed_valence_macro_f1": 0.7227514396307906,
+  "val_displayed_emotion_accuracy": 0.6283292770385742,
+  "val_displayed_emotion_loss": 1.293549656867981,
+  "val_displayed_emotion_macro_f1": 0.617594301700592,
+  "val_displayed_intensity_loss": 0.012622454203665257,
+  "val_displayed_intensity_mae": 0.17977674305438995,
+  "val_displayed_valence_accuracy": 0.8220338821411133,
+  "val_displayed_valence_loss": 0.5972979664802551,
+  "val_displayed_valence_macro_f1": 0.7318296432495117,
+  "val_loss": 3.1413943767547607,
+  "val_perceived_emotion_accuracy": 0.622613787651062,
+  "val_perceived_emotion_loss": 0.9955689311027527,
+  "val_perceived_emotion_macro_f1": 0.5446656942367554,
+  "val_perceived_intensity_loss": 0.009050104767084122,
+  "val_perceived_intensity_mae": 0.08154422789812088,
+  "val_ravdess_displayed_emotion_macro_f1": 0.7023600668337511,
+  "val_ravdess_displayed_valence_macro_f1": 0.8331353671751272,
+  "val_score": 0.7168992406273569
+ },
+ "test": {
+  "n_clips": 1728,
+  "n_actors": 23,
+  "displayed_emotion": {
+   "n": 1728,
+   "accuracy": 0.6070601851851852,
+   "macro_f1": 0.6038533462058607,
+   "accuracy_by_sex": {
+    "Female": 0.6198547215496368,
+    "Male": 0.5953436807095344
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.6155187564180701,
+    "Male": 0.5893983242930029
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.6055362890353869,
+    "ravdess": 0.589770236156787
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.6095360824742269,
+    "ravdess": 0.5852272727272727
+   }
+  },
+  "perceived_emotion": {
+   "n": 1485,
+   "accuracy": 0.6249158249158249,
+   "macro_f1": 0.5963561741819282,
+   "accuracy_by_sex": {
+    "Female": 0.6165730337078652,
+    "Male": 0.6326002587322122
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.604386212054329,
+    "Male": 0.573035810271341
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.5963561741819282
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.6249158249158249
+   }
+  },
+  "displayed_valence": {
+   "n": 1728,
+   "accuracy": 0.8420138888888888,
+   "macro_f1": 0.7614511908583567,
+   "accuracy_by_sex": {
+    "Female": 0.8462469733656174,
+    "Male": 0.8381374722838137
+   },
+   "macro_f1_by_sex": {
+    "Female": 0.7615491935465702,
+    "Male": 0.7598986216155591
+   },
+   "macro_f1_by_corpus": {
+    "cremad": 0.7666704566725658,
+    "ravdess": 0.7271133259505352
+   },
+   "accuracy_by_corpus": {
+    "cremad": 0.8434278350515464,
+    "ravdess": 0.8295454545454546
+   }
+  },
+  "displayed_intensity": {
+   "n": 445,
+   "mae": 0.17043712735176086
+  },
+  "perceived_intensity": {
+   "n": 1552,
+   "mae": 0.08477242290973663
+  },
+  "score": {
+   "score": 0.6722725769538187,
+   "cremad_displayed_valence_macro_f1": 0.7666704566725658,
+   "ravdess_displayed_valence_macro_f1": 0.7271133259505352,
+   "cremad_displayed_emotion_macro_f1": 0.6055362890353869,
+   "ravdess_displayed_emotion_macro_f1": 0.589770236156787
+  },
+  "ieo_perceived_intensity_by_level": {
+   "mean_pred": {
+    "HI": 0.6782408952713013,
+    "LO": 0.615077793598175,
+    "MD": 0.6407514214515686
+   },
+   "spearman_pred_vs_level": 0.4124880240175784,
+   "spearman_true_vs_level": 0.41489485189796554
+  }
+ }
+}

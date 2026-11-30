@@ -1,0 +1,12 @@
+max_epochs: 150
+min_epochs: 20
+patience: 10
+monitor: val_score
+batch_size: 16
+protocol: 4
+score_test: true
+dataset: v2
+name: t1_a_aug
+model:
+  preset: d2
+  augment: true
