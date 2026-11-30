@@ -24,6 +24,8 @@ TESTS = [  # (config, test id, setup)
     ("t3b_k10_a", "T3b", "FedAvg, 10 kiosks of random actors"),
     ("t5_cremad_to_ravdess_a", "T5", "new kiosk: trained on CREMA-D, tested on RAVDESS"),
     ("t5_ravdess_to_cremad_a", "T5", "new kiosk: trained on RAVDESS, tested on CREMA-D"),
+    ("local_cremad_a", "Local", "T5's CREMA-D model, tested on CREMA-D (T3a's CREMA-D client alone)"),
+    ("local_ravdess_a", "Local", "T5's RAVDESS model, tested on RAVDESS (T3a's RAVDESS client alone)"),
     ("t6_meld", "T6", "best federated model, zero-shot on MELD (test only)"),
 ]
 PARTS = [("cremad", "displayed_valence"), ("ravdess", "displayed_valence"), ("cremad", "displayed_emotion"),
